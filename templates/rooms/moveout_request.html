@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-body">
+            <h3>ขอแจ้งย้ายออก - ห้อง {{ room.number }}</h3>
+            <p class="text-muted">เฉพาะผู้เช่าสามารถส่งคำขอได้</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">วันที่ต้องการย้ายออก</label>
+                    {{ form.requested_date }}
+                    {% for e in form.requested_date.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="mb-3 form-check">
+                    {{ form.clean_or_pay }}
+                    <label class="form-check-label">ต้องการให้เจ้าหน้าที่ทำความสะอาด (ติ๊กถ้าใช่)</label>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">ส่งคำขอ</button>
+                    <a href="{% url 'room_detail' room.id %}" class="btn btn-outline-secondary">ยกเลิก</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

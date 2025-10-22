@@ -1,0 +1,860 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Animated Header Section -->
+            <div class="text-center text-white mb-5" data-aos="fade-down">
+                <div class="header-icon-wrapper mb-4">
+                    <div class="icon-circle">
+                        <i class="fas fa-home"></i>
+                    </div>
+                </div>
+                <h1 class="display-3 fw-bold mb-3 gradient-text">เพิ่มห้องใหม่</h1>
+                <p class="lead fs-4 opacity-90">เพิ่มข้อมูลห้องพักเพื่อจัดการอย่างมีประสิทธิภาพ</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Main Form -->
+                <div class="col-lg-8">
+                    <div class="card premium-card" data-aos="fade-right">
+                        <div class="card-body p-5">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <!-- Room Number -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-door-open me-2 text-primary"></i>หมายเลขห้อง
+                                    </label>
+                                    {{ form.number }}
+                                    {% for error in form.number.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                                </div>
+
+                                <!-- Room Size -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-expand-arrows-alt me-2 text-success"></i>ขนาด (ตร.ม.)
+                                    </label>
+                                    {{ form.size }}
+                                    {% for error in form.size.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                                </div>
+
+                                <!-- Room Price -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-money-bill-wave me-2 text-warning"></i>ราคา (บาท/เดือน)
+                                    </label>
+                                    {{ form.price }}
+                                    {% for error in form.price.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                                </div>
+
+                                <!-- Room Deposit -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-coins me-2 text-info"></i>เงินมัดจำ
+                                    </label>
+                                    {{ form.deposit }}
+                                    {% for error in form.deposit.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                                </div>
+
+                                <!-- Room Facilities -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-couch me-2 text-secondary"></i>สิ่งอำนวยความสะดวก
+                                    </label>
+                                    {{ form.facilities }}
+                                    {% for error in form.facilities.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                                </div>
+
+                                <!-- Room Details -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem; display:block;">
+                                        <i class="fas fa-align-left me-2 text-warning"></i>รายละเอียดเพิ่มเติม
+                                    </label>
+                                    {{ form.details }}
+                                    {% for error in form.details.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                                </div>
+
+                                <!-- Room Image -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-5 mb-3">
+                                        <i class="fas fa-images me-2 text-info"></i>รูปภาพห้อง
+                                    </label>
+                                    {{ form.image }}
+                                    {% for error in form.image.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                                </div>
+
+                                <!-- Additional Images (multiple) -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-5 mb-3">
+                                        <i class="fas fa-layer-group me-2 text-info"></i>รูปภาพเพิ่มเติม (หลายรูป)
+                                    </label>
+                                    <input type="file" name="images" multiple accept="image/*" class="form-control" />
+                                    <small class="text-muted d-block">อัพโหลดได้สูงสุด 10 รูป</small>
+                                    <div id="addImagesPreview" class="mt-3 d-flex flex-wrap gap-2"></div>
+                                </div>
+
+                                <!-- Submit Buttons -->
+                                <div class="d-flex flex-wrap gap-4 justify-content-between align-items-center mt-4 mb-2" style="row-gap: 18px; column-gap: 24px;">
+                                    <a href="{% url 'room_list' %}" class="btn btn-outline-secondary btn-lg px-5" style="font-size:1.2rem; border-radius:18px; box-shadow:0 2px 8px rgba(102,126,234,0.10); min-width:160px;">
+                                        <i class="fas fa-arrow-left me-2"></i>ยกเลิก
+                                    </a>
+                                    <button type="submit" class="btn btn-gradient btn-lg px-5" style="font-size:1.2rem; border-radius:18px; box-shadow:0 2px 8px rgba(102,126,234,0.10); min-width:180px;">
+                                        <i class="fas fa-save me-2"></i>บันทึกห้อง
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Information Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Tips Card -->
+                    <div class="card premium-card mb-4" data-aos="fade-left" data-aos-delay="100" style="margin-bottom: 2.5rem !important;">
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-4">
+                                <i class="fas fa-lightbulb me-2 text-warning"></i>เคล็ดลับ
+                            </h5>
+                            <div class="tips-list">
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">อัปโหลดรูปภาพที่ชัดเจนเพื่อแสดงลักษณะห้อง</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-align-left"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ระบุรายละเอียดห้องให้ครบถ้วน</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ตรวจสอบข้อมูลก่อนบันทึก</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+}
+
+.icon-circle i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    transition: all 0.4s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+}
+
+/* Form Inputs */
+.premium-input {
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.premium-input:focus {
+    background: rgba(102, 126, 234, 0.08);
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.premium-input::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+/* Select Wrapper */
+.select-wrapper {
+    position: relative;
+}
+
+.select-icon {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #667eea;
+    pointer-events: none;
+    transition: transform 0.3s ease;
+}
+
+.select-wrapper:hover .select-icon {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* Upload Area */
+.upload-area {
+    border: 3px dashed rgba(102, 126, 234, 0.3);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(102, 126, 234, 0.03);
+}
+
+.upload-area:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.08);
+    transform: scale(1.02);
+}
+
+.upload-content {
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover .upload-content i {
+    transform: translateY(-5px);
+}
+
+.preview-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+}
+
+/* Gradient Button */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-outline-secondary {
+    border: 2px solid #e0e0e0;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    background: #f5f5f5;
+    border-color: #d0d0d0;
+    transform: translateY(-3px);
+}
+
+/* Tips List */
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.tip-item {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateX(5px);
+}
+
+.tip-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.tip-content p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Form Group Animation */
+.form-group-animated {
+    animation: slideInUp 0.5s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Character Count */
+.character-count {
+    opacity: 0.7;
+    font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .icon-circle i {
+        font-size: 2rem;
+    }
+}
+</style>
+
+<script>
+// Character Counter
+document.querySelector('textarea[name="description"]').addEventListener('input', function() {
+    const maxLength = 500;
+    const currentLength = this.value.length;
+    const counter = this.closest('.form-group-animated').querySelector('.character-count small');
+    counter.textContent = `${currentLength} / ${maxLength} ตัวอักษร`;
+    
+    if (currentLength > maxLength * 0.9) {
+        counter.style.color = '#ff6b6b';
+    } else {
+        counter.style.color = '';
+    }
+});
+
+// File Upload Handler
+const uploadArea = document.getElementById('uploadArea');
+const photoInput = document.getElementById('photoInput');
+const previewContainer = document.getElementById('previewContainer');
+
+uploadArea.addEventListener('click', () => photoInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#667eea';
+    uploadArea.style.background = 'rgba(102, 126, 234, 0.15)';
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+    photoInput.files = e.dataTransfer.files;
+    handleFiles(e.dataTransfer.files);
+});
+
+photoInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+});
+
+function handleFiles(files) {
+    previewContainer.innerHTML = '';
+    Array.from(files).slice(0, 5).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.style.width = '100%';
+            img.style.height = '100px';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '12px';
+            img.style.border = '3px solid #667eea';
+            previewContainer.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+...existing code...
+                <h1 class="display-3 fw-bold mb-3 gradient-text">เพิ่มห้องใหม่</h1>
+                <p class="lead fs-4 opacity-90">เพิ่มข้อมูลห้องพักเพื่อจัดการอย่างมีประสิทธิภาพ</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Main Form -->
+                <div class="col-lg-8">
+                    <div class="card premium-card" data-aos="fade-right">
+                        <div class="card-body p-5">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                
+                                <!-- Room Number -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-door-open me-2 text-primary"></i>หมายเลขห้อง
+                                    </label>
+                                    <input type="text" name="number" class="form-control premium-input" 
+                                           required placeholder="เช่น 101, A-12" style="font-size:1.15rem;">
+                                </div>
+
+                                <!-- Room Type -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-building me-2 text-success"></i>ประเภทห้อง
+                                    </label>
+                                    <div class="select-wrapper">
+                                        <select name="room_type" class="form-select premium-input" required style="font-size:1.2rem;">
+                                            <option value="">เลือกประเภทห้อง</option>
+                                            <option value="single">ห้องเดี่ยว</option>
+                                            <option value="double">ห้องคู่</option>
+                                            <option value="suite">ห้องสวีท</option>
+                                        </select>
+                                        <i class="fas fa-chevron-down select-icon"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Room Description -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem; display:block;">
+                                        <i class="fas fa-align-left me-2 text-warning"></i>รายละเอียดห้อง
+                                    </label>
+                                    <textarea name="description" class="form-control premium-input" 
+                                            rows="6" required placeholder="ระบุรายละเอียดของห้อง เช่น ขนาด, สิ่งอำนวยความสะดวก..." style="font-size:1.15rem; min-height:140px;"></textarea>
+                                    <div class="character-count text-end mt-2">
+                                        <small class="text-muted">0 / 500 ตัวอักษร</small>
+                                    </div>
+                                </div>
+
+                                <!-- Room Image -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-5 mb-3">
+                                        <i class="fas fa-images me-2 text-info"></i>รูปภาพห้อง
+                                    </label>
+                                    <div class="upload-area" id="uploadArea">
+                                        <input type="file" name="photos" id="photoInput" class="d-none" 
+                                               accept="image/*" multiple>
+                                        <div class="upload-content">
+                                            <i class="fas fa-cloud-upload-alt fs-1 mb-3 text-primary"></i>
+                                            <p class="mb-2 fw-semibold">คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวางที่นี่</p>
+                                            <small class="text-muted">รองรับไฟล์ JPG, PNG, GIF (สูงสุด 5 รูป)</small>
+                                        </div>
+                                        <div id="previewContainer" class="preview-container mt-3"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Buttons -->
+                                <div class="d-flex flex-wrap gap-4 justify-content-between align-items-center mt-4 mb-2" style="row-gap: 18px; column-gap: 24px;">
+                                    <a href="{% url 'room_list' %}" class="btn btn-outline-secondary btn-lg px-5" style="font-size:1.2rem; border-radius:18px; box-shadow:0 2px 8px rgba(102,126,234,0.10); min-width:160px;">
+                                        <i class="fas fa-arrow-left me-2"></i>ยกเลิก
+                                    </a>
+                                    <button type="submit" class="btn btn-gradient btn-lg px-5" style="font-size:1.2rem; border-radius:18px; box-shadow:0 2px 8px rgba(102,126,234,0.10); min-width:180px;">
+                                        <i class="fas fa-save me-2"></i>บันทึกห้อง
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Information Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Tips Card -->
+                    <div class="card premium-card mb-4" data-aos="fade-left" data-aos-delay="100" style="margin-bottom: 2.5rem !important;">
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-4">
+                                <i class="fas fa-lightbulb me-2 text-warning"></i>เคล็ดลับ
+                            </h5>
+                            <div class="tips-list">
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">อัปโหลดรูปภาพที่ชัดเจนเพื่อแสดงลักษณะห้อง</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-align-left"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ระบุรายละเอียดห้องให้ครบถ้วน</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ตรวจสอบข้อมูลก่อนบันทึก</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+}
+
+.icon-circle i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    transition: all 0.4s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+}
+
+/* Form Inputs */
+.premium-input {
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.premium-input:focus {
+    background: rgba(102, 126, 234, 0.08);
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.premium-input::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+/* Select Wrapper */
+.select-wrapper {
+    position: relative;
+}
+
+.select-icon {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #667eea;
+    pointer-events: none;
+    transition: transform 0.3s ease;
+}
+
+.select-wrapper:hover .select-icon {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* Upload Area */
+.upload-area {
+    border: 3px dashed rgba(102, 126, 234, 0.3);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(102, 126, 234, 0.03);
+}
+
+.upload-area:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.08);
+    transform: scale(1.02);
+}
+
+.upload-content {
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover .upload-content i {
+    transform: translateY(-5px);
+}
+
+.preview-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+}
+
+/* Gradient Button */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-outline-secondary {
+    border: 2px solid #e0e0e0;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    background: #f5f5f5;
+    border-color: #d0d0d0;
+    transform: translateY(-3px);
+}
+
+/* Tips List */
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.tip-item {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateX(5px);
+}
+
+.tip-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.tip-content p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Form Group Animation */
+.form-group-animated {
+    animation: slideInUp 0.5s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Character Count */
+.character-count {
+    opacity: 0.7;
+    font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .icon-circle i {
+        font-size: 2rem;
+    }
+}
+</style>
+
+<script>
+// Character Counter
+document.querySelector('textarea[name="description"]').addEventListener('input', function() {
+    const maxLength = 500;
+    const currentLength = this.value.length;
+    const counter = this.closest('.form-group-animated').querySelector('.character-count small');
+    counter.textContent = `${currentLength} / ${maxLength} ตัวอักษร`;
+    
+    if (currentLength > maxLength * 0.9) {
+        counter.style.color = '#ff6b6b';
+    } else {
+        counter.style.color = '';
+    }
+});
+
+// File Upload Handler
+const uploadArea = document.getElementById('uploadArea');
+const photoInput = document.getElementById('photoInput');
+const previewContainer = document.getElementById('previewContainer');
+
+uploadArea.addEventListener('click', () => photoInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#667eea';
+    uploadArea.style.background = 'rgba(102, 126, 234, 0.15)';
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+    photoInput.files = e.dataTransfer.files;
+    handleFiles(e.dataTransfer.files);
+});
+
+photoInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+});
+
+function handleFiles(files) {
+    previewContainer.innerHTML = '';
+    Array.from(files).slice(0, 5).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.style.width = '100%';
+            img.style.height = '100px';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '12px';
+            img.style.border = '3px solid #667eea';
+            previewContainer.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+{% endblock %}

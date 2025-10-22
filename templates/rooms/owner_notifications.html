@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+
+{% block title %}การแจ้งเตือน - เจ้าของหอ{% endblock %}
+
+{% block content %}
+<style>
+    .notifications-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 2.5rem;
+        color: white;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .page-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        margin: 0;
+    }
+
+    .create-button-container {
+        text-align: right;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-create-new {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white !important;
+        border: none;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        cursor: pointer;
+        position: relative;
+        z-index: 10;
+    }
+
+    .btn-create-new:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        color: white !important;
+    }
+
+    .action-bar {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .select-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-weight: 500;
+        color: #4a5568;
+        user-select: none;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        position: relative;
+        z-index: 10;
+    }
+
+    .btn-delete-selected {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white !important;
+        border: none;
+        padding: 0.7rem 1.8rem;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        cursor: pointer;
+        position: relative;
+        z-index: 10;
+    }
+
+    .btn-delete-selected:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+    }
+
+    .notifications-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .notification-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border-left: 4px solid #e2e8f0;
+        position: relative;
+        overflow: visible;
+    }
+
+    .notification-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    .notification-card:hover::before {
+        opacity: 1;
+    }
+
+    .notification-card.unread {
+        background: linear-gradient(135deg, #fff5e6 0%, #ffe8cc 100%);
+        border-left-color: #f59e0b;
+    }
+
+    .notification-card.unread::before {
+        background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .notification-content-wrapper {
+        display: flex;
+        align-items: start;
+        gap: 1.5rem;
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+
+    .notification-checkbox {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        margin-top: 0.3rem;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 10;
+    }
+
+    .notification-details {
+        flex: 1;
+    }
+
+    .notification-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .unread-badge {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .notification-time {
+        font-size: 0.85rem;
+        color: #718096;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .notification-message {
+        color: #4a5568;
+        line-height: 1.6;
+        font-size: 0.95rem;
+        word-wrap: break-word;
+    }
+
+    .notification-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+    }
+
+    .btn-action {
+        padding: 0.5rem 1.2rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        z-index: 10;
+        display: inline-block;
+    }
+
+    .btn-mark-read {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white !important;
+        box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-mark-read:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        color: white !important;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white !important;
+        box-shadow: 0 2px 10px rgba(79, 172, 254, 0.3);
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        color: white !important;
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white !important;
+        box-shadow: 0 2px 10px rgba(245, 87, 108, 0.3);
+    }
+
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        color: white !important;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        font-size: 1.2rem;
+        color: #718096;
+        font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+        .notifications-container {
+            padding: 1rem;
+        }
+
+        .page-header {
+            padding: 1.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .action-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .select-controls {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.5rem;
+        }
+
+        .notification-content-wrapper {
+            gap: 1rem;
+        }
+
+        .notification-actions {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="notifications-container">
+    <div class="page-header">
+        <h1>🔔 การแจ้งเตือน</h1>
+        <p>กล่องข้อความสำหรับเจ้าของหอ</p>
+    </div>
+
+    {% if user.is_owner %}
+        <div class="create-button-container">
+            <a href="{% url 'owner_notification_create' %}" class="btn-create-new">
+                <span>➕</span> สร้างการแจ้งเตือนใหม่
+            </a>
+        </div>
+    {% endif %}
+
+    {% if notifications %}
+    <form method="post" action="{% url 'notifications_delete_selected' %}" id="bulk-delete-form-owner">
+        {% csrf_token %}
+        <div class="action-bar">
+            <label class="checkbox-label">
+                <input type="checkbox" id="select-all-notifs-owner">
+                <span>เลือกทั้งหมด</span>
+            </label>
+            <div class="select-controls">
+                <button type="submit" class="btn-delete-selected" id="delete-selected-btn-owner">
+                    🗑️ ลบที่เลือก
+                </button>
+            </div>
+        </div>
+
+        <div class="notifications-list">
+            {% for n in notifications %}
+            <div class="notification-card {% if not n.is_read %}unread{% endif %}">
+                <div class="notification-content-wrapper">
+                    <input type="checkbox" name="selected" value="{{ n.id }}" class="notification-checkbox notif-checkbox-owner">
+                    
+                    <div class="notification-details">
+                        <div class="notification-title">
+                            {{ n.title }}
+                            {% if not n.is_read %}
+                                <span class="unread-badge">ใหม่</span>
+                            {% endif %}
+                        </div>
+                        <div class="notification-time">
+                            🕐 {{ n.created_at|date:"d/m/Y H:i" }}
+                        </div>
+                        <div class="notification-message">
+                            {{ n.message }}
+                        </div>
+                        
+                        <div class="notification-actions">
+                            <a href="{% url 'notification_mark_read' n.id %}" class="btn-action btn-mark-read">
+                                ✓ ทำเครื่องหมายว่าอ่าน
+                            </a>
+                            {% if user.is_owner %}
+                                <a href="{% url 'owner_notification_edit' n.id %}" class="btn-action btn-edit">
+                                    ✏️ แก้ไข
+                                </a>
+                                <a href="{% url 'owner_notification_delete' n.id %}" class="btn-action btn-delete">
+                                    🗑️ ลบ
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <p class="empty-state-text">ไม่มีการแจ้งเตือนในขณะนี้</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('select-all-notifs-owner')?.addEventListener('change', function(e){
+    const checked = e.target.checked;
+    document.querySelectorAll('.notif-checkbox-owner').forEach(cb => cb.checked = checked);
+});
+
+document.getElementById('bulk-delete-form-owner')?.addEventListener('submit', function(e){
+    const selectedCount = document.querySelectorAll('.notif-checkbox-owner:checked').length;
+    if(selectedCount === 0) {
+        alert('กรุณาเลือกการแจ้งเตือนที่ต้องการลบ');
+        e.preventDefault();
+        return;
+    }
+    if(!confirm(`แน่ใจว่าจะลบการแจ้งเตือน ${selectedCount} รายการ? การกระทำนี้ไม่สามารถย้อนกลับได้`)){
+        e.preventDefault();
+    }
+});
+</script>
+
+{% endblock %}

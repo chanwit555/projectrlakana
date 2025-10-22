@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ชำระเงิน - หอพักลักขณา</title>
+    <style>
+        body {
+            font-family: 'Sarabun', 'TH Sarabun New', sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .beneficiary {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        .amount {
+            font-size: 1.6em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .qr-img {
+            margin: 20px 0;
+            width: 260px;
+            height: 260px;
+            border: 1px solid #eee;
+            border-radius: 12px;
+        }
+        .instructions {
+            color: #555;
+            line-height: 1.5;
+            margin: 15px 0;
+        }
+        a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>หอพักลักขณา</h2>
+        <div class="beneficiary">{{ beneficiary }}</div>
+        <p>กรุณาสแกน QR Code ด้านล่างเพื่อชำระเงิน</p>
+        <div class="amount">{{ amount|floatformat:2 }} บาท</div>
+    {% if qr_code %}
+    <img class="qr-img" src="{{ qr_code|safe }}" alt="PromptPay QR">
+    {% elif mobile %}
+    {# Use the PNG endpoint to ensure the page always gets a freshly generated QR with correct CRC and high error correction #}
+    <img class="qr-img" src="{% url 'promptpay_png' %}?mobile={{ mobile }}&amount={{ amount|floatformat:2 }}&box_size=30" alt="PromptPay QR">
+    {% else %}
+    <div class="qr-img" style="display:flex;align-items:center;justify-content:center;">หมายเลขชำระ: {{ mobile }}</div>
+    {% endif %}
+        <p class="instructions">
+            เปิดแอปธนาคาร → สแกน QR → ตรวจสอบชื่อและยอดเงิน → ยืนยันการชำระ
+        </p>
+    {% if request.GET.booking %}
+    <div style="margin-top:12px;">
+        <a href="{% url 'confirm_booking' request.GET.booking %}" class="btn">ฉันชำระแล้ว (ยืนยันการจอง)</a>
+        &nbsp;
+        <!-- direct PNG view (opens in new tab) -->
+        <a target="_blank" href="{% url 'promptpay_png' %}?booking={{ request.GET.booking }}&box_size=30">เปิด/ดู QR (PNG)</a>
+        &nbsp;|&nbsp;
+        <a download="promptpay_{{ request.GET.booking }}.png" href="{% url 'promptpay_png' %}?booking={{ request.GET.booking }}&box_size=30">ดาวน์โหลด PNG</a>
+    </div>
+    {% endif %}
+    <a href="/">กลับหน้าหลัก</a>
+    </div>
+</body>
+</html>

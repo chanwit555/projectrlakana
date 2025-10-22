@@ -1,0 +1,1003 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="manage-rooms-container">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="container position-relative py-5">
+        <!-- Header Section -->
+        <div class="header-section text-center mb-5" data-aos="fade-down">
+            <div class="floating-icon-wrapper">
+                <div class="icon-ring ring-1"></div>
+                <div class="icon-ring ring-2"></div>
+                <div class="icon-ring ring-3"></div>
+                <div class="icon-center">
+                    <i class="fas fa-building"></i>
+                </div>
+            </div>
+            <h1 class="display-3 fw-bold mb-3 shine-text">จัดการห้องพัก</h1>
+            <p class="lead-text mx-auto">ระบบจัดการห้องพักสำหรับเจ้าของหอพัก</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-grid mb-5">
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-icon total">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value counter">{{ total_rooms }}</div>
+                    <div class="stat-label">จำนวนห้องทั้งหมด</div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-icon occupied">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value counter">{{ occupied_rooms }}</div>
+                    <div class="stat-label">ห้องที่มีผู้เช่า</div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-icon available">
+                    <i class="fas fa-door-closed"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value counter">{{ available_rooms }}</div>
+                    <div class="stat-label">ห้องว่าง</div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-icon income">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value">฿{{ total_income|floatformat:0 }}</div>
+                    <div class="stat-label">รายได้ต่อเดือน</div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-bar mb-5" data-aos="fade-up">
+            <a href="{% url 'add_room' %}" class="action-btn btn-primary">
+                <div class="btn-icon">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <span>เพิ่มห้องใหม่</span>
+            </a>
+            <button class="action-btn btn-secondary" onclick="exportData()">
+                <div class="btn-icon">
+                    <i class="fas fa-file-export"></i>
+                </div>
+                <span>ส่งออกข้อมูล</span>
+            </button>
+            <button class="action-btn btn-secondary" onclick="printReport()">
+                <div class="btn-icon">
+                    <i class="fas fa-print"></i>
+                </div>
+                <span>พิมพ์รายงาน</span>
+            </button>
+        </div>
+
+        <!-- Room Table Card -->
+        <div class="table-card premium-card" data-aos="fade-up">
+            <div class="table-header">
+                <h4 class="table-title">
+                    <i class="fas fa-list"></i>
+                    รายการห้องพัก
+                </h4>
+                <div class="table-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ค้นหาห้อง..." onkeyup="searchTable()">
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="rooms-table" id="roomsTable">
+                    <thead>
+                        <tr>
+                            <th>ห้อง</th>
+                            <th>สถานะ</th>
+                            <th>ราคา/เดือน</th>
+                            <th>ค่าประกัน</th>
+                            <th>วันที่แจ้งออก</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for room in rooms %}
+                        <tr class="room-row">
+                            <td>
+                                <div class="room-info">
+                                    {% if room.image %}
+                                    <div class="room-thumbnail">
+                                        <img src="{{ room.image.url }}" alt="ห้อง {{ room.number }}">
+                                    </div>
+                                    {% else %}
+                                    <div class="room-thumbnail placeholder">
+                                        <i class="fas fa-home"></i>
+                                    </div>
+                                    {% endif %}
+                                    <div class="room-details">
+                                        <span class="room-number">ห้อง {{ room.number }}</span>
+                                        <span class="room-size">{{ room.size }} ตร.ม.</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if room.is_available %}
+                                <span class="status-badge available">
+                                    <i class="fas fa-check-circle"></i>
+                                    ว่าง
+                                </span>
+                                {% else %}
+                                <span class="status-badge occupied">
+                                    <i class="fas fa-user"></i>
+                                    มีผู้เช่า
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="price-value">฿{{ room.price|floatformat:0 }}</span>
+                            </td>
+                            <td>
+                                <span class="deposit-value">฿{{ room.deposit|floatformat:0 }}</span>
+                            </td>
+                            <td>
+                                <span class="date-value">{{ room.expected_move_out|date:'d/m/Y'|default:'-' }}</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{% url 'edit_room' room.id %}" class="action-icon edit" title="แก้ไข">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'delete_room' room.id %}" class="action-icon delete" title="ลบ"
+                                       onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบห้องนี้?');">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div class="empty-content">
+                                    <i class="fas fa-inbox"></i>
+                                    <h5>ยังไม่มีห้องในระบบ</h5>
+                                    <p>เริ่มต้นโดยการเพิ่มห้องพักใหม่</p>
+                                    <a href="{% url 'add_room' %}" class="btn-add-first">
+                                        <i class="fas fa-plus"></i>
+                                        เพิ่มห้องแรก
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    --warning-gradient: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+    --info-gradient: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+    --danger-gradient: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+}
+
+/* Container */
+.manage-rooms-container {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: floatOrb 20s ease-in-out infinite;
+}
+
+.orb-1 {
+    width: 500px;
+    height: 500px;
+    background: var(--primary-gradient);
+    top: -200px;
+    left: -200px;
+}
+
+.orb-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--success-gradient);
+    bottom: -150px;
+    right: -150px;
+    animation-delay: 7s;
+}
+
+.orb-3 {
+    width: 350px;
+    height: 350px;
+    background: var(--info-gradient);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: 14s;
+}
+
+@keyframes floatOrb {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(100px, -100px) scale(1.1); }
+    66% { transform: translate(-100px, 100px) scale(0.9); }
+}
+
+/* Header Section */
+.header-section {
+    margin-bottom: 4rem;
+    animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.floating-icon-wrapper {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 2rem;
+}
+
+.icon-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    animation: rotate 15s linear infinite;
+}
+
+.ring-1 {
+    width: 180px;
+    height: 180px;
+    top: 0;
+    left: 0;
+}
+
+.ring-2 {
+    width: 140px;
+    height: 140px;
+    top: 20px;
+    left: 20px;
+    animation-duration: 20s;
+    animation-direction: reverse;
+}
+
+.ring-3 {
+    width: 100px;
+    height: 100px;
+    top: 40px;
+    left: 40px;
+    animation-duration: 25s;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.icon-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    height: 100px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 20px 60px rgba(102, 126, 234, 0.6);
+    animation: pulseIcon 2s ease-in-out infinite;
+}
+
+@keyframes pulseIcon {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.icon-center i {
+    font-size: 3rem;
+    color: white;
+}
+
+.shine-text {
+    background: linear-gradient(90deg, #fff 0%, #667eea 50%, #fff 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shineText 3s linear infinite;
+}
+
+@keyframes shineText {
+    to { background-position: 200% center; }
+}
+
+.lead-text {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.25rem;
+    max-width: 600px;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 25px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--primary-gradient);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card:hover::before {
+    transform: scaleX(1);
+}
+
+.stat-decoration {
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    width: 100px;
+    height: 100px;
+    background: var(--primary-gradient);
+    opacity: 0.05;
+    border-radius: 50%;
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    flex-shrink: 0;
+    animation: floatingAnimation 3s ease-in-out infinite;
+}
+
+@keyframes floatingAnimation {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.stat-icon.total {
+    background: var(--primary-gradient);
+}
+
+.stat-icon.occupied {
+    background: var(--success-gradient);
+}
+
+.stat-icon.available {
+    background: var(--warning-gradient);
+}
+
+.stat-icon.income {
+    background: var(--info-gradient);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #2d3748;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* Action Bar */
+.action-bar {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    z-index: 3;
+    pointer-events: auto !important;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+    pointer-events: none;
+}
+
+.action-btn:hover::before {
+    transform: translateX(100%);
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+}
+
+.action-btn.btn-primary {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.action-btn.btn-primary:hover {
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.action-btn.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.action-btn.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+}
+
+.btn-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    overflow: hidden;
+    animation: fadeInUp 0.6s ease;
+}
+
+/* Table Header */
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 2.5rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.table-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0;
+}
+
+.table-title i {
+    color: #667eea;
+}
+
+.table-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.table-search i {
+    position: absolute;
+    left: 1rem;
+    color: #718096;
+}
+
+.table-search input {
+    padding: 0.75rem 1rem 0.75rem 3rem;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 50px;
+    outline: none;
+    transition: all 0.3s ease;
+    width: 250px;
+}
+
+.table-search input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+/* Table */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.rooms-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rooms-table thead tr {
+    background: var(--primary-gradient);
+}
+
+.rooms-table th {
+    padding: 1.5rem 2rem;
+    text-align: left;
+    font-weight: 600;
+    color: white;
+    white-space: nowrap;
+}
+
+.rooms-table tbody tr {
+    border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    transition: all 0.3s ease;
+}
+
+.rooms-table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.rooms-table td {
+    padding: 1.5rem 2rem;
+}
+
+/* Room Info */
+.room-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.room-thumbnail {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.room-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.room-thumbnail.placeholder {
+    background: rgba(102, 126, 234, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+}
+
+.room-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.room-number {
+    font-weight: 700;
+    color: #2d3748;
+    font-size: 1.05rem;
+}
+
+.room-size {
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.status-badge.available {
+    background: rgba(72, 187, 120, 0.1);
+    color: #38a169;
+    border: 2px solid rgba(72, 187, 120, 0.3);
+}
+
+.status-badge.occupied {
+    background: rgba(102, 126, 234, 0.1);
+    color: #667eea;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+}
+
+/* Values */
+.price-value,
+.deposit-value {
+    font-weight: 700;
+    color: #2d3748;
+    font-size: 1.05rem;
+}
+
+.date-value {
+    color: #718096;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    border: 2px solid;
+    cursor: pointer;
+}
+
+.action-icon.edit {
+    color: #4299e1;
+    border-color: rgba(66, 153, 225, 0.3);
+    background: rgba(66, 153, 225, 0.1);
+}
+
+.action-icon.edit:hover {
+    background: var(--info-gradient);
+    border-color: transparent;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
+}
+
+.action-icon.delete {
+    color: #f56565;
+    border-color: rgba(245, 101, 101, 0.3);
+    background: rgba(245, 101, 101, 0.1);
+}
+
+.action-icon.delete:hover {
+    background: var(--danger-gradient);
+    border-color: transparent;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+}
+
+.action-icon.info {
+    color: #ed8936;
+    border-color: rgba(237, 137, 54, 0.3);
+    background: rgba(237, 137, 54, 0.1);
+}
+
+.action-icon.info:hover {
+    background: var(--warning-gradient);
+    border-color: transparent;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(237, 137, 54, 0.4);
+}
+
+/* Empty State */
+.empty-state {
+    padding: 4rem 2rem;
+}
+
+.empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.empty-content i {
+    font-size: 5rem;
+    color: #cbd5e0;
+    margin-bottom: 1.5rem;
+}
+
+.empty-content h5 {
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+}
+
+.empty-content p {
+    color: #718096;
+    margin-bottom: 2rem;
+}
+
+.btn-add-first {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    background: var(--primary-gradient);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-add-first:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .floating-icon-wrapper {
+        width: 120px;
+        height: 120px;
+    }
+
+    .icon-center {
+        width: 70px;
+        height: 70px;
+    }
+
+    .icon-center i {
+        font-size: 2rem;
+    }
+
+    .ring-1 {
+        width: 120px;
+        height: 120px;
+    }
+
+    .ring-2 {
+        width: 90px;
+        height: 90px;
+        top: 15px;
+        left: 15px;
+    }
+
+    .ring-3 {
+        width: 60px;
+        height: 60px;
+        top: 30px;
+        left: 30px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .stat-card {
+        padding: 1.5rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+    }
+
+    .action-bar {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .table-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .table-search input {
+        width: 100%;
+    }
+
+    .rooms-table th,
+    .rooms-table td {
+        padding: 1rem;
+    }
+}
+</style>
+
+{% endblock %}
+
+<script>
+// Counter animation
+function animateCounter(element) {
+    const target = parseInt(element.textContent.replace(/[^0-9]/g, ''));
+    if (isNaN(target)) return;
+    
+    const duration = 2000;
+    const step = target / (duration / 16);
+    let current = 0;
+    
+    const updateCounter = () => {
+        current += step;
+        if (current < target) {
+            element.textContent = Math.floor(current);
+            requestAnimationFrame(updateCounter);
+        } else {
+            element.textContent = target;
+        }
+    };
+    
+    updateCounter();
+}
+
+// Animate all counters
+document.querySelectorAll('.counter').forEach(counter => {
+    animateCounter(counter);
+});
+
+// Search functionality
+function searchTable() {
+    const input = document.getElementById('searchInput');
+    const filter = input.value.toUpperCase();
+    const table = document.getElementById('roomsTable');
+    const tr = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < tr.length; i++) {
+        const td = tr[i].getElementsByTagName('td')[0];
+        if (td) {
+            const txtValue = td.textContent || td.innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                tr[i].style.display = '';
+            } else {
+                tr[i].style.display = 'none';
+            }
+        }
+    }
+}
+
+// Export data function
+function exportData() {
+    alert('กำลังเตรียมข้อมูลสำหรับส่งออก...');
+    // Add your export logic here
+}
+
+// Print report function
+function printReport() {
+    window.print();
+}
+
+// Add smooth scroll animation
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.stat-card, .room-row');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+    
+    cards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'all 0.6s ease';
+        observer.observe(card);
+    });
+});

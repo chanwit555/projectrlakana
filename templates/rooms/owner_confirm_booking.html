@@ -1,0 +1,796 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}อนุมัติการจอง - ระบบจัดการหอพัก{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header Section -->
+            <div class="text-center text-white mb-5" data-aos="fade-down">
+                <div class="header-icon-wrapper mb-4">
+                    <div class="icon-circle">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <h1 class="display-3 fw-bold mb-3 gradient-text">อนุมัติการจอง</h1>
+                <p class="lead fs-4 opacity-90">ตรวจสอบและอนุมัติการจองห้องพัก</p>
+            </div>
+
+            <!-- Alert Notice -->
+            <div class="alert-notice" data-aos="fade-up">
+                <div class="alert-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="alert-content">
+                    <h5 class="alert-title">แจ้งเตือนการจอง</h5>
+                    <p class="alert-text">กรุณาตรวจสอบข้อมูลห้องและหลักฐานการชำระเงินให้ครบถ้วนก่อนกดยืนยันการจอง หากมีข้อสงสัยสามารถสอบถามเจ้าของหอพักได้ทันที</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Column -->
+                <div class="col-lg-8">
+                    <!-- Booking Details Card -->
+                    <div class="card premium-card shadow-lg mb-4" data-aos="fade-right">
+                        <div class="card-header-custom">
+                            <div class="header-icon-box">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-1">รายละเอียดการจอง</h4>
+                                <p class="text-muted mb-0">ตรวจสอบข้อมูลการจองและการชำระเงิน</p>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <!-- Room Info -->
+                                <div class="col-md-6">
+                                    <div class="info-box">
+                                        <div class="info-icon">
+                                            <i class="fas fa-home"></i>
+                                        </div>
+                                        <div class="info-details">
+                                            <label class="info-label">ห้องพัก</label>
+                                            <h6 class="info-value">ห้อง {{ booking.room.number }}</h6>
+                                            <small class="text-muted">{{ booking.room.room_type }} • {{ booking.room.size }} ตร.ม.</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Amount Info -->
+                                <div class="col-md-6">
+                                    <div class="info-box">
+                                        <div class="info-icon success">
+                                            <i class="fas fa-money-bill-wave"></i>
+                                        </div>
+                                        <div class="info-details">
+                                            <label class="info-label">ยอดชำระ</label>
+                                            <h6 class="info-value text-success">฿{{ booking.amount|floatformat:0 }}</h6>
+                                            <small class="text-muted">ชำระเรียบร้อยแล้ว</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tenant Info -->
+                                <div class="col-md-6">
+                                    <div class="info-box">
+                                        <div class="info-icon warning">
+                                            <div class="user-avatar">
+                                                {{ booking.user.first_name|first }}{{ booking.user.last_name|first }}
+                                            </div>
+                                        </div>
+                                        <div class="info-details">
+                                            <label class="info-label">ผู้จอง</label>
+                                            <h6 class="info-value">{{ booking.user.get_full_name }}</h6>
+                                            <small class="text-muted">{{ booking.user.phone|default:"ไม่ระบุเบอร์โทร" }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Status Info -->
+                                <div class="col-md-6">
+                                    <div class="info-box">
+                                        <div class="info-icon warning">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div class="info-details">
+                                            <label class="info-label">สถานะ</label>
+                                            <span class="status-badge pending">
+                                                <i class="fas fa-clock me-1"></i>รอการอนุมัติ
+                                            </span>
+                                            <small class="text-muted d-block mt-1">กรุณาตรวจสอบและดำเนินการ</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Date Info -->
+                                <div class="col-12">
+                                    <div class="info-box">
+                                        <div class="info-icon info">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </div>
+                                        <div class="info-details">
+                                            <label class="info-label">ข้อมูลเวลา</label>
+                                            <div class="d-flex flex-wrap gap-4">
+                                                <div>
+                                                    <i class="fas fa-calendar-check text-info me-2"></i>
+                                                    <small>จองเมื่อ: <strong>{{ booking.created_at|date:"d/m/Y H:i" }}</strong></small>
+                                                </div>
+                                                <div>
+                                                    <i class="fas fa-money-check text-success me-2"></i>
+                                                    <small>ชำระเมื่อ: <strong>{{ booking.paid_at|date:"d/m/Y H:i" }}</strong></small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Proof Card -->
+                    <div class="card premium-card shadow-lg mb-4" data-aos="fade-right" data-aos-delay="100">
+                        <div class="card-header-custom">
+                            <div class="header-icon-box success">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-1">หลักฐานการชำระเงิน</h4>
+                                <p class="text-muted mb-0">ตรวจสอบสลิปการโอนเงิน</p>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4">
+                            {% if booking.payment_proof %}
+                                <div class="payment-proof-container">
+                                    <div class="proof-image-wrapper">
+                                        <img src="{{ booking.payment_proof.url }}" 
+                                             alt="หลักฐานการชำระเงิน" 
+                                             class="proof-image"
+                                             onclick="viewFullImage('{{ booking.payment_proof.url }}')">
+                                        <div class="proof-overlay">
+                                            <i class="fas fa-search-plus"></i>
+                                            <p>คลิกเพื่อดูขนาดเต็ม</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-expand"
+                                            onclick="viewFullImage('{{ booking.payment_proof.url }}')">
+                                        <i class="fas fa-expand-alt me-2"></i>ดูขนาดเต็ม
+                                    </button>
+                                </div>
+                            {% else %}
+                                <div class="alert-warning-box">
+                                    <div class="warning-icon">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="warning-content">
+                                        <h5>ไม่พบหลักฐานการชำระเงิน</h5>
+                                        <p>กรุณาติดต่อผู้จองเพื่อขอหลักฐานการชำระเงิน</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons Card -->
+                    <div class="card premium-card shadow-lg" data-aos="fade-right" data-aos-delay="200">
+                        <div class="card-header-custom">
+                            <div class="header-icon-box">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-1">การดำเนินการ</h4>
+                                <p class="text-muted mb-0">เลือกดำเนินการกับการจองนี้</p>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-4">
+                            <div class="action-buttons">
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-approve">
+                                        <i class="fas fa-check-circle me-2"></i>อนุมัติการจอง
+                                    </button>
+                                </form>
+
+                                <form method="post" action="{% url 'owner_decline_booking' booking.id %}" 
+                                      onsubmit="return confirm('คุณต้องการปฏิเสธการจองนี้หรือไม่?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-decline">
+                                        <i class="fas fa-times-circle me-2"></i>ปฏิเสธการจอง
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Back Button -->
+                    <div class="text-center mt-4" data-aos="fade-up">
+                        <a href="{% url 'owner_payments' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>กลับไปหน้ารายการรอตรวจสอบ
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column - Tips -->
+                <div class="col-lg-4">
+                    <div class="card premium-card shadow-sm mb-4" data-aos="fade-left">
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-4">
+                                <i class="fas fa-lightbulb me-2 text-warning"></i>คำแนะนำ
+                            </h5>
+                            <div class="tips-list">
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ตรวจสอบหลักฐานการชำระเงินให้ถูกต้อง</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-user-check"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ยืนยันข้อมูลผู้เช่าให้ครบถ้วน</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-money-check-alt"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ตรวจสอบยอดเงินว่าถูกต้อง</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ติดต่อผู้เช่าหากมีข้อสงสัย</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card premium-card shadow-sm" data-aos="fade-left" data-aos-delay="100">
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-4">
+                                <i class="fas fa-info-circle me-2 text-info"></i>หมายเหตุ
+                            </h5>
+                            <div class="notes-list">
+                                <div class="note-item">
+                                    <i class="fas fa-dot-circle text-primary me-2"></i>
+                                    <p class="mb-2">การอนุมัติจะทำให้ผู้เช่าสามารถเข้าพักได้</p>
+                                </div>
+                                <div class="note-item">
+                                    <i class="fas fa-dot-circle text-danger me-2"></i>
+                                    <p class="mb-2">การปฏิเสธจะคืนห้องให้พร้อมให้เช่าใหม่</p>
+                                </div>
+                                <div class="note-item">
+                                    <i class="fas fa-dot-circle text-warning me-2"></i>
+                                    <p class="mb-0">ตัดสินใจอย่างรอบคอบก่อนดำเนินการ</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <img class="lightbox-content" id="lightboxImg">
+    <div class="lightbox-caption">คลิกที่ใดก็ได้เพื่อปิด</div>
+</div>
+
+<style>
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+}
+
+.icon-circle i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Alert Notice */
+.alert-notice {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 30px;
+    display: flex;
+    gap: 20px;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.1);
+}
+
+.alert-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.alert-icon i {
+    font-size: 1.8rem;
+    color: white;
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #667eea;
+}
+
+.alert-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+    color: #555;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15) !important;
+}
+
+.card-header-custom {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: white;
+}
+
+.header-icon-box {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+
+.header-icon-box.success {
+    background: rgba(76, 175, 80, 0.2);
+}
+
+/* Info Box */
+.info-box {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 16px;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+    transition: all 0.3s ease;
+}
+
+.info-box:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateX(5px);
+}
+
+.info-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.info-icon.success {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+}
+
+.info-icon.warning {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.info-icon.info {
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.info-details {
+    flex: 1;
+}
+
+.info-label {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.info-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.status-badge.pending {
+    background: linear-gradient(135deg, rgba(255, 152, 0, 0.2) 0%, rgba(245, 124, 0, 0.2) 100%);
+    color: #f57c00;
+    border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+/* Payment Proof */
+.payment-proof-container {
+    text-align: center;
+}
+
+.proof-image-wrapper {
+    position: relative;
+    display: inline-block;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    margin-bottom: 20px;
+}
+
+.proof-image {
+    max-width: 100%;
+    max-height: 600px;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.proof-image-wrapper:hover .proof-image {
+    transform: scale(1.05);
+}
+
+.proof-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: white;
+}
+
+.proof-image-wrapper:hover .proof-overlay {
+    opacity: 1;
+}
+
+.proof-overlay i {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.btn-expand {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 12px;
+    padding: 12px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-expand:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+/* Warning Box */
+.alert-warning-box {
+    background: linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(245, 124, 0, 0.1) 100%);
+    border: 2px solid rgba(255, 152, 0, 0.3);
+    border-radius: 16px;
+    padding: 30px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.warning-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+}
+
+.warning-content h5 {
+    font-weight: 700;
+    color: #f57c00;
+    margin-bottom: 8px;
+}
+
+.warning-content p {
+    margin: 0;
+    color: #666;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-buttons form {
+    flex: 1;
+    min-width: 200px;
+}
+
+.btn-approve {
+    width: 100%;
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    border: none;
+    color: white;
+    border-radius: 16px;
+    padding: 16px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+}
+
+.btn-approve:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(76, 175, 80, 0.5);
+    color: white;
+}
+
+.btn-decline {
+    width: 100%;
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+    border: none;
+    color: white;
+    border-radius: 16px;
+    padding: 16px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+}
+
+.btn-decline:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+    color: white;
+}
+
+.btn-outline-light {
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-3px);
+    color: white;
+}
+
+/* Tips List */
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.tip-item {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateX(5px);
+}
+
+.tip-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.tip-content p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Notes List */
+.notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.note-item p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #666;
+}
+
+/* Lightbox */
+.lightbox {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.95);
+    animation: fadeIn 0.3s ease;
+    cursor: pointer;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 30px;
+    right: 50px;
+    color: white;
+    font-size: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10000;
+}
+
+.lightbox-close:hover {
+    color: #667eea;
+    transform: scale(1.2) rotate(90deg);
+}
+
+.lightbox-content {
+    margin: auto;
+    display: block;
+    max-width: 90%;
+    max-height: 85vh;
+    object-fit: contain;
+    animation: zoomIn 0.3s ease;
+    border-radius: 16px;
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.5);
+    position: relative;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+@keyframes zoomIn {
+    from { transform: translateY(-50%) scale(0.8); }
+    to { transform: translateY(-50%) scale(1); }
+}
+
+.lightbox-caption {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-size: 0.95rem;
+}
+
+}
+
+{% endblock %}

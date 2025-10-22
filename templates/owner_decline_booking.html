@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ปฏิเสธการจอง</title>
+</head>
+<body>
+  <h1>ปฏิเสธการจอง: ห้อง {{ booking.room.number }}</h1>
+  <p>ผู้จอง: {{ booking.user.get_full_name|default:booking.user.username }}</p>
+  <p>ยอด: {{ booking.amount }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">ยืนยันปฏิเสธการจองและปล่อยห้อง</button>
+    <a href="{% url 'owner_payments' %}">ยกเลิก</a>
+  </form>
+</body>
+</html>

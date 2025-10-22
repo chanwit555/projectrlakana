@@ -1,0 +1,991 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}แก้ไขข้อมูลห้องพัก - ระบบจัดการหอพัก{% endblock %}
+
+{% block content %}
+
+<div class="edit-room-page">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="hero-content" data-aos="fade-down">
+                <div class="hero-icon">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <h1 class="hero-title">แก้ไขข้อมูลห้องพัก</h1>
+                <p class="hero-subtitle">อัปเดตข้อมูลห้อง {{ room.number }} ให้เป็นปัจจุบัน</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container content-wrapper">
+        <div class="row g-4">
+            <!-- Main Form Column -->
+            <div class="col-lg-8">
+                <!-- Form Card -->
+                <div class="modern-card" data-aos="fade-up">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <i class="fas fa-pen-to-square"></i>
+                            <div>
+                                <h3>ข้อมูลห้อง {{ room.number }}</h3>
+                                <p>กรอกข้อมูลที่ต้องการแก้ไข</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {{ form.non_field_errors }}
+                            
+                            <!-- Basic Info Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>ข้อมูลพื้นฐาน</span>
+                                </div>
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-door-open"></i> หมายเลขห้อง</label>
+                                            {{ form.number }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-ruler-combined"></i> ขนาดห้อง (ตร.ม.)</label>
+                                            {{ form.size }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-tag"></i> ราคาห้อง (บาท/เดือน)</label>
+                                            {{ form.price }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-money-bill-wave"></i> ค่ามัดจำ (บาท)</label>
+                                            {{ form.deposit }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Details Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-list-ul"></i>
+                                    <span>รายละเอียด</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="fas fa-star"></i> สิ่งอำนวยความสะดวก</label>
+                                    {{ form.facilities }}
+                                    <small class="form-hint">เช่น แอร์, ตู้เย็น, เครื่องทำน้ำอุ่น, WiFi</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="fas fa-align-left"></i> รายละเอียดเพิ่มเติม</label>
+                                    {{ form.details }}
+                                    <small class="form-hint">อธิบายจุดเด่นและรายละเอียดของห้องพัก</small>
+                                </div>
+                            </div>
+
+                            <!-- Images Section -->
+                            <div class="form-section">
+                                <div class="section-title">
+                                    <i class="fas fa-images"></i>
+                                    <span>รูปภาพห้องพัก</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="fas fa-image"></i> รูปภาพหลัก</label>
+                                    {{ form.image }}
+                                    <small class="form-hint">อัปโหลดรูปหลักของห้อง (ถ้าต้องการเปลี่ยน)</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label><i class="fas fa-photo-video"></i> เพิ่มรูปภาพเพิ่มเติม</label>
+                                    <div class="upload-zone" id="uploadZone">
+                                        <input type="file" name="images" id="imageInput" multiple accept="image/*" class="d-none" />
+                                        <div class="upload-placeholder">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <p>คลิกหรือลากไฟล์มาวางที่นี่</p>
+                                            <span>รองรับ JPG, PNG (สูงสุด 10 ไฟล์)</span>
+                                        </div>
+                                    </div>
+                                    <div id="imagePreview" class="image-preview-grid"></div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="action-buttons">
+                                <button type="submit" class="btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    <span>บันทึกการแก้ไข</span>
+                                </button>
+                                <a href="{% url 'room_list' %}" class="btn-secondary">
+                                    <i class="fas fa-times"></i>
+                                    <span>ยกเลิก</span>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Existing Images Card -->
+                {% if images %}
+                <div class="modern-card mt-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <i class="fas fa-photo-video"></i>
+                            <div>
+                                <h3>รูปภาพที่มีอยู่</h3>
+                                <p>จัดการรูปภาพห้องพักปัจจุบัน</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="images-grid">
+                            {% for img in images %}
+                            <div class="image-card">
+                                <img src="{{ img.image.url }}" alt="Room Image" onclick="openLightbox('{{ img.image.url|escapejs }}', '{{ img.caption|default:''|escapejs }}')">
+                                <div class="image-overlay">
+                                    <button class="zoom-btn" onclick="openLightbox('{{ img.image.url|escapejs }}', '{{ img.caption|default:''|escapejs }}')">
+                                        <i class="fas fa-search-plus"></i>
+                                    </button>
+                                </div>
+                                <form method="post" class="delete-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="delete_image_id" value="{{ img.id }}">
+                                    <button type="submit" class="delete-btn" onclick="return confirm('ต้องการลบรูปภาพนี้?')">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                                {% if img.caption %}
+                                <div class="image-caption">{{ img.caption }}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Quick Tips Card -->
+                <div class="modern-card sticky-sidebar" data-aos="fade-up">
+                    <div class="card-header">
+                        <div class="header-left">
+                            <i class="fas fa-lightbulb"></i>
+                            <div>
+                                <h3>คำแนะนำ</h3>
+                                <p>เคล็ดลับการแก้ไขข้อมูล</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="tips-list">
+                            <div class="tip-item">
+                                <div class="tip-icon blue">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="tip-text">
+                                    <h5>ตรวจสอบข้อมูล</h5>
+                                    <p>ตรวจสอบความถูกต้องก่อนบันทึก</p>
+                                </div>
+                            </div>
+
+                            <div class="tip-item">
+                                <div class="tip-icon purple">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                <div class="tip-text">
+                                    <h5>รูปภาพคุณภาพดี</h5>
+                                    <p>ใช้รูปที่ชัดเจน ไม่เบลอ</p>
+                                </div>
+                            </div>
+
+                            <div class="tip-item">
+                                <div class="tip-icon green">
+                                    <i class="fas fa-align-left"></i>
+                                </div>
+                                <div class="tip-text">
+                                    <h5>รายละเอียดครบถ้วน</h5>
+                                    <p>ระบุข้อมูลให้ชัดเจนและละเอียด</p>
+                                </div>
+                            </div>
+
+                            <div class="tip-item">
+                                <div class="tip-icon orange">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <div class="tip-text">
+                                    <h5>ราคาถูกต้อง</h5>
+                                    <p>ตรวจสอบราคาและค่ามัดจำ</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">
+        <i class="fas fa-times"></i>
+    </button>
+    <img id="lightboxImg" alt="Full Size Image">
+    <div id="lightboxCaption"></div>
+</div>
+
+<style>
+:root {
+    --primary-color: #6366f1;
+    --primary-light: #818cf8;
+    --primary-dark: #4f46e5;
+    --secondary-color: #64748b;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --warning-color: #f59e0b;
+    --background: #f8fafc;
+    --card-bg: #ffffff;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --border-color: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.edit-room-page {
+    min-height: 100vh;
+    background: var(--background);
+    padding-bottom: 60px;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    padding: 80px 0 100px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+}
+
+.hero-content {
+    text-align: center;
+    color: white;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+}
+
+.hero-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* Content Wrapper */
+.content-wrapper {
+    margin-top: -60px;
+    position: relative;
+    z-index: 10;
+}
+
+/* Modern Card */
+.modern-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.modern-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+    padding: 24px 28px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-left > i {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.header-left h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.3;
+}
+
+.header-left p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin: 4px 0 0;
+}
+
+.card-body {
+    padding: 32px 28px;
+}
+
+/* Form Sections */
+.form-section {
+    margin-bottom: 36px;
+}
+
+.form-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.section-title i {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
+.section-title span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.form-group label i {
+    color: var(--primary-color);
+    font-size: 0.9rem;
+}
+
+.form-control, .form-select, textarea {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: #fafbfc;
+    transition: all 0.3s ease;
+    color: var(--text-primary);
+}
+
+.form-control:focus, .form-select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.form-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+/* Upload Zone */
+.upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #fafbfc;
+}
+
+.upload-zone:hover {
+    border-color: var(--primary-color);
+    background: rgba(99, 102, 241, 0.03);
+}
+
+.upload-placeholder i {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 16px;
+}
+
+.upload-placeholder p {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.upload-placeholder span {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.image-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.image-preview-grid img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border-color);
+}
+
+/* Images Grid */
+.images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.image-card {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    background: #f1f5f9;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.image-card:hover {
+    transform: translateY(-4px);
+}
+
+.image-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.image-card:hover img {
+    transform: scale(1.05);
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.image-card:hover .image-overlay {
+    opacity: 1;
+}
+
+.zoom-btn {
+    width: 48px;
+    height: 48px;
+    border: none;
+    background: white;
+    border-radius: 50%;
+    color: var(--primary-color);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.zoom-btn:hover {
+    transform: scale(1.1);
+}
+
+.delete-form {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+.delete-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: var(--danger-color);
+    color: white;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete-btn:hover {
+    background: #dc2626;
+    transform: scale(1.05);
+}
+
+.image-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    color: white;
+    font-size: 0.85rem;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-primary, .btn-secondary {
+    padding: 14px 32px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    color: white;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--secondary-color);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #475569;
+    transform: translateY(-2px);
+    color: white;
+}
+
+/* Tips List */
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tip-item {
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: var(--radius-md);
+    transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+    background: #f1f5f9;
+    transform: translateX(4px);
+}
+
+.tip-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.tip-icon.blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.tip-icon.purple { background: linear-gradient(135deg, #a855f7, #9333ea); }
+.tip-icon.green { background: linear-gradient(135deg, #10b981, #059669); }
+.tip-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+.tip-text h5 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+}
+
+.tip-text p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Sticky Sidebar */
+.sticky-sidebar {
+    position: sticky;
+    top: 24px;
+}
+
+/* Lightbox */
+.lightbox {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 9999;
+    padding: 40px;
+    cursor: pointer;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10000;
+}
+
+.lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(90deg);
+}
+
+#lightboxImg {
+    max-width: 90%;
+    max-height: 85vh;
+    margin: auto;
+    display: block;
+    position: relative;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+#lightboxCaption {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    padding: 16px 24px;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    max-width: 80%;
+    text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .hero-title { font-size: 2rem; }
+    .sticky-sidebar { position: static; }
+}
+
+@media (max-width: 768px) {
+    .hero-section { padding: 60px 0 80px; }
+    .hero-title { font-size: 1.75rem; }
+    .content-wrapper { margin-top: -40px; }
+    .card-body { padding: 24px 20px; }
+    .action-buttons { flex-direction: column; }
+    .btn-primary, .btn-secondary { width: 100%; }
+    .images-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Upload functionality
+    const uploadZone = document.getElementById('uploadZone');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+
+    if (uploadZone && imageInput) {
+        uploadZone.addEventListener('click', () => imageInput.click());
+
+        imageInput.addEventListener('change', function(e) {
+            handleFiles(this.files);
+        });
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--primary-color)';
+            uploadZone.style.background = 'rgba(99, 102, 241, 0.05)';
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = '';
+            uploadZone.style.background = '';
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '';
+            uploadZone.style.background = '';
+            if (e.dataTransfer && e.dataTransfer.files) {
+                imageInput.files = e.dataTransfer.files;
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+    }
+
+    function handleFiles(files) {
+        if (!imagePreview) return;
+        imagePreview.innerHTML = '';
+        
+        Array.from(files).slice(0, 10).forEach((file, index) => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = `Preview ${index + 1}`;
+                    imagePreview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Lightbox functionality
+    window.openLightbox = function(url, caption) {
+        const lightbox = document.getElementById('lightbox');
+        const img = document.getElementById('lightboxImg');
+        const cap = document.getElementById('lightboxCaption');
+        
+        if (lightbox && img) {
+            lightbox.style.display = 'block';
+            img.src = url;
+            if (cap) cap.textContent = caption || '';
+            document.body.style.overflow = 'hidden';
+        }
+    };
+
+    window.closeLightbox = function() {
+        const lightbox = document.getElementById('lightbox');
+        if (lightbox) {
+            lightbox.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+    };
+
+    // Close lightbox with Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+    });
+
+    // Prevent lightbox image click from closing
+    const lightboxImg = document.getElementById('lightboxImg');
+    if (lightboxImg) {
+        lightboxImg.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    }
+
+    // Initialize AOS if available
+    if (typeof AOS !== 'undefined') {
+        AOS.init({
+            duration: 600,
+            easing: 'ease-out',
+            once: true,
+            offset: 50
+        });
+    }
+
+    // Smooth scroll animation on load
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Form validation hints
+    const priceInput = document.querySelector('input[name="price"]');
+    const depositInput = document.querySelector('input[name="deposit"]');
+    
+    if (priceInput) {
+        priceInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    }
+    
+    if (depositInput) {
+        depositInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    }
+
+    // Auto-resize textarea
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    });
+});
+</script>
+
+{% endblock %}{% extends 'base.html' %}
+{% block title %}แจ้งซ่อม (ผู้เช่า){% endblock %}
+{% block content %}
+<div class="container mt-4">
+	<div class="row justify-content-center">
+		<div class="col-lg-8">
+			<div class="card p-4">
+				<h3>แจ้งซ่อม (สำหรับผู้เช่า)</h3>
+				{% if error %}
+					<div class="alert alert-warning">{{ error }}</div>
+				{% endif %}
+				{% if room %}
+					<p>แจ้งซ่อมสำหรับห้อง: <strong>{{ room.number }}</strong></p>
+					<form method="post" enctype="multipart/form-data">
+						{% csrf_token %}
+						<div class="mb-3">
+							<label>รายละเอียด</label>
+							<textarea name="description" class="form-control" rows="4"></textarea>
+						</div>
+						<div class="mb-3">
+							<label>วันที่ต้องการ</label>
+							<input type="date" name="preferred_date" class="form-control" />
+						</div>
+						<div class="mb-3">
+							<label>แนบรูป (ถ้ามี)</label>
+							<input type="file" name="images" multiple class="form-control" />
+						</div>
+						<div class="text-end">
+							<button type="submit" class="btn btn-primary">ส่งคำขอ</button>
+						</div>
+					</form>
+				{% else %}
+					<div class="alert alert-info">ไม่พบห้องที่คุณเช่าอยู่</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

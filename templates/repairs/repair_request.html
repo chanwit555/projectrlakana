@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Header -->
+            <div class="text-center text-white mb-5" data-aos="zoom-in">
+                <h2 class="fw-bold display-5 mb-2 neon-text">
+                    <i class="fas fa-tools me-2"></i>แจ้งซ่อม
+                </h2>
+                <p class="text-light fs-5">โปรดระบุปัญหาที่ต้องการให้ทีมช่างเข้าดำเนินการ</p>
+            </div>
+
+            <!-- Form -->
+            <div class="card glass-card shadow-lg border-0" data-aos="fade-up">
+                <div class="card-body p-5">
+                    <form method="post" enctype="multipart/form-data" class="floating-labels">
+                        {% csrf_token %}
+
+                        <!-- Room -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-light">
+                                <i class="fas fa-door-open me-2"></i>เลือกห้อง
+                            </label>
+                            <select name="room" class="form-select glass-input" required>
+                                <option value="">เลือกห้องที่ต้องการแจ้งซ่อม</option>
+                                {% for room in rooms %}
+                                    <option value="{{ room.id }}">ห้อง {{ room.number }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-light">
+                                <i class="fas fa-exclamation-circle me-2"></i>รายละเอียดปัญหา
+                            </label>
+                            <textarea name="description" class="form-control glass-input" rows="5" placeholder="กรุณาระบุรายละเอียดของปัญหาที่พบ" required></textarea>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-light">
+                                <i class="fas fa-calendar-alt me-2"></i>วันที่สะดวกให้เข้าซ่อม
+                            </label>
+                            <input type="date" name="preferred_date" class="form-control glass-input" min="{{ today|date:'Y-m-d' }}">
+                        </div>
+
+                        <!-- Photos -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-light">
+                                <i class="fas fa-images me-2"></i>แนบรูปภาพ (ถ้ามี)
+                            </label>
+                            <input type="file" name="photos" class="form-control glass-input" accept="image/*" multiple>
+                            <small class="text-muted">สามารถแนบได้หลายรูป เพื่อให้เห็นปัญหาได้ชัดเจน</small>
+                        </div>
+
+                        <!-- Priority -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-light">
+                                <i class="fas fa-flag me-2"></i>ระดับความเร่งด่วน
+                            </label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="priority" id="priority1" value="low" checked>
+                                <label class="btn btn-outline-glass" for="priority1">
+                                    <i class="fas fa-battery-quarter me-1"></i>ไม่เร่งด่วน
+                                </label>
+
+                                <input type="radio" class="btn-check" name="priority" id="priority2" value="medium">
+                                <label class="btn btn-outline-glass" for="priority2">
+                                    <i class="fas fa-battery-half me-1"></i>ปานกลาง
+                                </label>
+
+                                <input type="radio" class="btn-check" name="priority" id="priority3" value="high">
+                                <label class="btn btn-outline-glass" for="priority3">
+                                    <i class="fas fa-battery-full me-1"></i>เร่งด่วน
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between mt-5">
+                            <a href="{% url 'room_list' %}" class="btn btn-outline-light px-4 py-2 rounded-pill">
+                                <i class="fas fa-arrow-left me-2"></i>ยกเลิก
+                            </a>
+                            <button type="submit" class="btn btn-gradient px-5 py-2 rounded-pill shadow-glow">
+                                <i class="fas fa-paper-plane me-2"></i>ส่งคำขอ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="card glass-card mt-4 border-0" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-body text-light">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fas fa-info-circle me-2"></i>คำแนะนำ
+                    </h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="fas fa-camera text-primary me-2"></i>ถ่ายภาพปัญหาให้ชัดเจนเพื่อความรวดเร็ว</li>
+                        <li class="mb-2"><i class="fas fa-clock text-warning me-2"></i>แจ้งล่วงหน้าอย่างน้อย 1 วัน</li>
+                        <li><i class="fas fa-phone text-success me-2"></i>กรณีฉุกเฉิน โทรหาเจ้าของหอได้ทันที</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+/* --- GLASS & BACKGROUND --- */
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* --- INPUT --- */
+.glass-input {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+.glass-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+.glass-input:focus {
+    background: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+    transform: scale(1.02);
+}
+
+/* --- BUTTONS --- */
+.btn-gradient {
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+    color: white;
+    border: none;
+    transition: 0.4s;
+}
+.btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+}
+
+.btn-outline-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    transition: 0.3s;
+}
+.btn-check:checked + .btn-outline-glass {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 15px rgba(118, 75, 162, 0.6);
+}
+
+/* --- TEXT EFFECT --- */
+.neon-text {
+    text-shadow: 0 0 10px rgba(102, 126, 234, 0.8), 
+                 0 0 20px rgba(118, 75, 162, 0.6);
+}
+
+.shadow-glow {
+    box-shadow: 0 0 15px rgba(102, 126, 234, 0.4);
+}
+
+/* --- Card List --- */
+.card ul li {
+    transition: all 0.2s;
+}
+.card ul li:hover {
+    transform: translateX(5px);
+    color: #fff;
+}
+</style>
+{% endblock %}

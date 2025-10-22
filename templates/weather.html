@@ -1,0 +1,645 @@
+{% extends 'base.html' %}
+
+{% block title %}สภาพอากาศ{% endblock %}
+
+{% block content %}
+<style>
+    .weather-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        min-height: 100vh;
+    }
+
+    .weather-page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 25px;
+        padding: 3rem;
+        color: white;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .weather-page-header::before {
+        content: '☀️';
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        font-size: 150px;
+        opacity: 0.1;
+    }
+
+    .weather-page-header h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+        position: relative;
+        z-index: 1;
+    }
+
+    .weather-page-header p {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .search-form-container {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .weather-search-form {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 250px;
+        padding: 1rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 50px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f7fafc;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .units-select {
+        padding: 1rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 50px;
+        font-size: 1rem;
+        background: #f7fafc;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 130px;
+    }
+
+    .units-select:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+    }
+
+    .btn-search {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        position: relative;
+        z-index: 10;
+    }
+
+    .btn-search:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-location {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(17, 153, 142, 0.4);
+        white-space: nowrap;
+        position: relative;
+        z-index: 10;
+    }
+
+    .btn-location:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(17, 153, 142, 0.5);
+    }
+
+    .btn-location:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .alert-error {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .main-weather-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 25px;
+        padding: 3rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .main-weather-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: pulse 15s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 0.5; }
+        50% { transform: scale(1.1); opacity: 0.3; }
+    }
+
+    .weather-main-content {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        position: relative;
+        z-index: 1;
+        flex-wrap: wrap;
+    }
+
+    .weather-icon-large {
+        width: 120px;
+        height: 120px;
+        filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .weather-location-info h2 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .weather-description {
+        font-size: 1.3rem;
+        opacity: 0.95;
+        text-transform: capitalize;
+    }
+
+    .weather-temp-display {
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .temp-main {
+        font-size: 5rem;
+        font-weight: 900;
+        line-height: 1;
+        text-shadow: 3px 3px 10px rgba(0,0,0,0.2);
+    }
+
+    .temp-feels {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-top: 0.5rem;
+    }
+
+    .weather-divider {
+        border: none;
+        height: 2px;
+        background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+        margin: 2rem 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .weather-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .weather-details-section {
+        background: rgba(255,255,255,0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .weather-details-section h5 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .details-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .details-list li {
+        padding: 0.5rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .details-list li:last-child {
+        border-bottom: none;
+    }
+
+    .details-list strong {
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .forecast-container {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .forecast-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .forecast-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .forecast-card {
+        background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        cursor: pointer;
+        position: relative;
+        z-index: 1;
+    }
+
+    .forecast-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        border-color: #667eea;
+        background: white;
+    }
+
+    .forecast-time {
+        font-size: 0.9rem;
+        color: #718096;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .forecast-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0.5rem auto;
+    }
+
+    .forecast-temp {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #2d3748;
+        margin: 0.5rem 0;
+    }
+
+    .forecast-desc {
+        font-size: 0.85rem;
+        color: #718096;
+        text-transform: capitalize;
+    }
+
+    .meta-info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .meta-info-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .last-updated {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+
+    .cached-badge {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        box-shadow: 0 2px 10px rgba(79, 172, 254, 0.3);
+    }
+
+    .raw-json-details {
+        margin-top: 1rem;
+    }
+
+    .raw-json-details summary {
+        cursor: pointer;
+        padding: 0.8rem;
+        background: #f7fafc;
+        border-radius: 10px;
+        font-weight: 600;
+        color: #4a5568;
+        transition: all 0.3s ease;
+        user-select: none;
+    }
+
+    .raw-json-details summary:hover {
+        background: #edf2f7;
+    }
+
+    .raw-json-details pre {
+        background: #2d3748;
+        color: #e2e8f0;
+        padding: 1.5rem;
+        border-radius: 10px;
+        max-height: 300px;
+        overflow: auto;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        line-height: 1.6;
+    }
+
+    .no-data-message {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .no-data-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    .no-data-text {
+        font-size: 1.3rem;
+        color: #718096;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .weather-container {
+            padding: 1rem;
+        }
+
+        .weather-page-header {
+            padding: 2rem;
+        }
+
+        .weather-page-header h1 {
+            font-size: 2rem;
+        }
+
+        .weather-search-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-input,
+        .units-select,
+        .btn-search,
+        .btn-location {
+            width: 100%;
+        }
+
+        .weather-main-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .weather-temp-display {
+            margin-left: 0;
+            text-align: center;
+        }
+
+        .temp-main {
+            font-size: 3.5rem;
+        }
+
+        .weather-location-info h2 {
+            font-size: 1.8rem;
+        }
+
+        .forecast-grid {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        }
+    }
+</style>
+
+<div class="weather-container">
+    <div class="weather-page-header">
+        <h1>🌤️ สภาพอากาศ</h1>
+        <p>ข้อมูลจาก OpenWeatherMap</p>
+    </div>
+
+    <div class="search-form-container">
+        <form id="weather-form" method="get" class="weather-search-form">
+            <input 
+                name="q" 
+                type="text" 
+                placeholder="🔍 ค้นหาเมือง เช่น Bangkok หรือ Chiang Mai" 
+                class="search-input" 
+                value="{{ request.GET.q|default:'Bangkok' }}"
+            >
+            <select name="units" class="units-select">
+                <option value="metric" {% if units == 'metric' %}selected{% endif %}>🌡️ °C (เซลเซียส)</option>
+                <option value="imperial" {% if units == 'imperial' %}selected{% endif %}>🌡️ °F (ฟาเรนไฮต์)</option>
+            </select>
+            <input type="hidden" name="lat" id="lat-input" />
+            <input type="hidden" name="lon" id="lon-input" />
+            <button type="submit" class="btn-search">ค้นหา</button>
+            <button type="button" id="use-location" class="btn-location">📍 ใช้ตำแหน่งของฉัน</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="alert-error">
+            ⚠️ {{ error }}
+        </div>
+    {% elif weather %}
+        <div class="main-weather-card">
+            <div class="weather-main-content">
+                {% if weather.icon_url %}
+                    <img src="{{ weather.icon_url }}" alt="weather icon" class="weather-icon-large">
+                {% endif %}
+                <div class="weather-location-info">
+                    <h2>{{ weather.location }}</h2>
+                    <div class="weather-description">{{ weather.description }}</div>
+                </div>
+                <div class="weather-temp-display">
+                    <div class="temp-main">{{ weather.temp }}°{% if units == 'imperial' %}F{% else %}C{% endif %}</div>
+                    <div class="temp-feels">รู้สึกเหมือน {{ weather.feels_like }}°</div>
+                </div>
+            </div>
+
+            <div class="weather-divider"></div>
+
+            <div class="weather-details-grid">
+                <div class="weather-details-section">
+                    <h5>💧 รายละเอียดอากาศ</h5>
+                    <ul class="details-list">
+                        <li>
+                            <span>ความชื้น</span>
+                            <strong>{{ weather.humidity }}%</strong>
+                        </li>
+                        <li>
+                            <span>ความเร็วลม</span>
+                            <strong>{{ weather.wind_speed }} m/s</strong>
+                        </li>
+                    </ul>
+                </div>
+                <div class="weather-details-section">
+                    <h5>🌅 พระอาทิตย์</h5>
+                    <ul class="details-list">
+                        <li>
+                            <span>พระอาทิตย์ขึ้น</span>
+                            <strong>{{ weather.sunrise }}</strong>
+                        </li>
+                        <li>
+                            <span>พระอาทิตย์ตก</span>
+                            <strong>{{ weather.sunset }}</strong>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="forecast-container">
+            <h3 class="forecast-title">📊 พยากรณ์อากาศ</h3>
+            {% if weather.forecast %}
+                <div class="forecast-grid">
+                    {% for f in weather.forecast %}
+                        <div class="forecast-card">
+                            <div class="forecast-time">{{ f.dt_text }}</div>
+                            {% if f.icon %}
+                                <img 
+                                    src="https://openweathermap.org/img/wn/{{ f.icon }}@2x.png" 
+                                    class="forecast-icon" 
+                                    alt="{{ f.desc }}"
+                                >
+                            {% endif %}
+                            <div class="forecast-temp">{{ f.temp }}°</div>
+                            <div class="forecast-desc">{{ f.desc }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-data-message">
+                    <div class="no-data-icon">📭</div>
+                    <p class="no-data-text">ไม่พบข้อมูลพยากรณ์อากาศ</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="meta-info-card">
+            <div class="meta-info-header">
+                <div class="last-updated">
+                    🕐 อัปเดตล่าสุด: {{ last_updated }}
+                </div>
+                {% if cached %}
+                    <div class="cached-badge">💾 Cached</div>
+                {% endif %}
+            </div>
+            <details class="raw-json-details">
+                <summary>🔍 ดู Raw JSON Data</summary>
+                <pre>{{ weather.raw|safe }}</pre>
+            </details>
+        </div>
+    {% else %}
+        <div class="no-data-message">
+            <div class="no-data-icon">🌍</div>
+            <p class="no-data-text">ไม่พบข้อมูลสภาพอากาศ</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('use-location')?.addEventListener('click', function(){
+    if(!navigator.geolocation){
+        alert('❌ เบราว์เซอร์ของคุณไม่รองรับการระบุตำแหน่ง');
+        return;
+    }
+    this.disabled = true;
+    this.innerText = '⏳ กำลังค้นหาตำแหน่ง...';
+    navigator.geolocation.getCurrentPosition(function(pos){
+        document.getElementById('lat-input').value = pos.coords.latitude;
+        document.getElementById('lon-input').value = pos.coords.longitude;
+        var f = document.getElementById('weather-form');
+        if(f) f.submit();
+    }, function(err){
+        alert('❌ ไม่สามารถรับตำแหน่งได้: ' + (err.message || err.code));
+        var btn = document.getElementById('use-location');
+        if(btn) {
+            btn.disabled = false;
+            btn.innerText = '📍 ใช้ตำแหน่งของฉัน';
+        }
+    }, {enableHighAccuracy:true, timeout:10000});
+});
+</script>
+
+{% endblock %}

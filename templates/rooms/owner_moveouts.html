@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}คำขอย้ายออกของผู้เช่า - เจ้าของหอ{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📦 คำขอย้ายออก</h1>
+    <p>รายการคำขอย้ายออกจากผู้เช่าสำหรับห้องของคุณ</p>
+</div>
+
+{% if moveouts %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>ห้อง</th>
+            <th>ผู้เช่า</th>
+            <th>วันที่คาดว่าจะย้ายออก</th>
+            <th>วันที่ขอ</th>
+            <th>ทำความสะอาด/จ่าย</th>
+            <th>สถานะ</th>
+            <th>การดำเนินการ</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in moveouts %}
+        <tr class="{% if not m.is_processed %}table-warning{% else %}table-success{% endif %}">
+            <td>{{ m.room.number }}</td>
+            <td>{{ m.tenant.get_full_name|default:m.tenant.username }}</td>
+            <td>{% if m.room.expected_move_out %}{{ m.room.expected_move_out|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+            <td>{{ m.requested_date|date:"d/m/Y" }}</td>
+            <td>{% if m.clean_or_pay %}ขอทำความสะอาด{% else %}จ่าย 500 บาท{% endif %}</td>
+            <td>{% if m.is_processed %}ดำเนินการแล้ว{% else %}รอดำเนินการ{% endif %}</td>
+            <td>
+                {% if not m.is_processed %}
+                <form method="post" action="{% url 'owner_moveouts' %}" style="display:inline">{% csrf_token %}
+                    <a href="#" class="btn btn-sm btn-primary" onclick="document.getElementById('process-{{ m.id }}').submit();return false;">ทำเครื่องหมายว่าเสร็จ</a>
+                </form>
+                <form id="process-{{ m.id }}" method="post" action="{% url 'owner_moveouts' %}" style="display:none">{% csrf_token %}<input type="hidden" name="process_id" value="{{ m.id }}"></form>
+                {% else %}
+                <span class="text-muted">ไม่มีการดำเนินการ</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>ไม่มีคำขอย้ายออกในขณะนี้</p>
+{% endif %}
+
+{% endblock %}

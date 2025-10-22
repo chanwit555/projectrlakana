@@ -1,0 +1,731 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}รายการรออนุมัติ - ระบบจัดการหอพัก{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <!-- Header Section -->
+    <div class="text-center text-white mb-5" data-aos="fade-down">
+        <div class="header-icon-wrapper mb-4">
+            <div class="icon-circle">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+        </div>
+        <h1 class="display-3 fw-bold mb-3 gradient-text">รายการรออนุมัติ</h1>
+        <p class="lead fs-4 opacity-90">ตรวจสอบและจัดการการจองที่รอการอนุมัติ</p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon-wrapper">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number counter" data-target="{{ pending.count }}">0</h3>
+                    <p class="stat-label">รายการรออนุมัติ</p>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="stat-card stat-success">
+                <div class="stat-icon-wrapper">
+                    <div class="stat-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">฿{{ total_pending_amount|floatformat:0 }}</h3>
+                    <p class="stat-label">ยอดรวมรอตรวจสอบ</p>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="stat-card stat-warning">
+                <div class="stat-icon-wrapper">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number counter" data-target="{{ pending_with_proof }}">0</h3>
+                    <p class="stat-label">มีหลักฐานการโอน</p>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+        </div>
+    </div>
+
+    {% if pending %}
+        <!-- Pending Bookings Grid -->
+        <div class="row g-4">
+            {% for b in pending %}
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+                <div class="booking-card">
+                    <div class="booking-header">
+                        <div class="room-info">
+                            <div class="room-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">ห้อง {{ b.room.number }}</h5>
+                                <small class="text-muted">{{ b.room.room_type }} • {{ b.room.size }} ตร.ม.</small>
+                            </div>
+                        </div>
+                        <div class="booking-badge">
+                            <i class="fas fa-clock me-1"></i>รออนุมัติ
+                        </div>
+                    </div>
+
+                    <div class="booking-divider"></div>
+
+                    <div class="booking-body">
+                        <!-- User Info -->
+                        <div class="info-row">
+                            <div class="info-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="info-content">
+                                <div class="user-avatar">
+                                    {{ b.user.first_name|first }}{{ b.user.last_name|first }}
+                                </div>
+                                <div>
+                                    <strong>{{ b.user.get_full_name|default:b.user.username }}</strong>
+                                    {% if b.user.phone %}
+                                        <br><small class="text-muted">{{ b.user.phone }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Info -->
+                        <div class="info-row">
+                            <div class="info-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="info-content">
+                                <strong class="amount">฿{{ b.amount|floatformat:0 }}</strong>
+                                <br><small class="text-muted">ชำระเมื่อ {{ b.paid_at|date:"d/m/Y H:i" }}</small>
+                            </div>
+                        </div>
+
+                        <!-- Payment Proof -->
+                        <div class="info-row">
+                            <div class="info-icon">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                            <div class="info-content">
+                                {% if b.payment_proof %}
+                                    <button type="button" class="btn btn-outline-light btn-sm proof-btn"
+                                            onclick="viewFullImage('{{ b.payment_proof.url }}')">
+                                        <i class="fas fa-image me-2"></i>ดูหลักฐานการโอน
+                                    </button>
+                                {% else %}
+                                    <span class="badge-no-proof">
+                                        <i class="fas fa-times-circle me-1"></i>ไม่มีหลักฐาน
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="booking-footer">
+                        <a href="{% url 'owner_confirm_booking' b.id %}" 
+                           class="btn btn-approve">
+                            <i class="fas fa-check-circle me-2"></i>ตรวจสอบและอนุมัติ
+                        </a>
+                        <form method="post" action="{% url 'owner_decline_booking' b.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-decline"
+                                    onclick="return confirm('คุณต้องการปฏิเสธการจองนี้หรือไม่?')">
+                                <i class="fas fa-times-circle me-2"></i>ปฏิเสธ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="empty-state" data-aos="fade-up">
+            <div class="empty-icon">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+            <h3>ไม่มีรายการรออนุมัติ</h3>
+            <p>ขณะนี้ไม่มีรายการที่รอการอนุมัติจากคุณ</p>
+            <a href="{% url 'room_list' %}" class="btn btn-gradient btn-lg mt-3">
+                <i class="fas fa-home me-2"></i>กลับไปหน้าห้อง
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Lightbox Modal -->
+<div id="imageModal" class="image-modal" onclick="closeModal()">
+    <span class="modal-close">&times;</span>
+    <img class="modal-image" id="modalImage">
+    <div class="modal-caption">คลิกที่ใดก็ได้เพื่อปิด</div>
+</div>
+
+<style>
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+}
+
+.icon-circle i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Stat Cards */
+.stat-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 30px;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-primary::before {
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-success::before {
+    background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+}
+
+.stat-warning::before {
+    background: linear-gradient(90deg, #ff9800 0%, #f57c00 100%);
+}
+
+.stat-icon-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    transition: all 0.3s ease;
+}
+
+.stat-primary .stat-icon {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+
+.stat-success .stat-icon {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(69, 160, 73, 0.1) 100%);
+}
+
+.stat-warning .stat-icon {
+    background: linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(245, 124, 0, 0.1) 100%);
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.stat-icon i {
+    font-size: 2rem;
+}
+
+.stat-primary .stat-icon i {
+    color: #667eea;
+}
+
+.stat-success .stat-icon i {
+    color: #4CAF50;
+}
+
+.stat-warning .stat-icon i {
+    color: #ff9800;
+}
+
+.stat-content {
+    text-align: left;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+    font-size: 1rem;
+    color: #666;
+    margin: 0;
+}
+
+.stat-decoration {
+    position: absolute;
+    right: -20px;
+    bottom: -20px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+}
+
+/* Booking Cards */
+.booking-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s ease;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.booking-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.booking-header {
+    padding: 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.room-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: white;
+}
+
+.room-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.booking-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.booking-divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.2), transparent);
+}
+
+.booking-body {
+    padding: 25px;
+}
+
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    flex-shrink: 0;
+}
+
+.info-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.amount {
+    font-size: 1.4rem;
+    color: #4CAF50;
+    font-weight: 700;
+}
+
+.proof-btn {
+    border: 2px solid #667eea;
+    color: #667eea;
+    border-radius: 12px;
+    padding: 8px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.proof-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.badge-no-proof {
+    display: inline-flex;
+    align-items: center;
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.booking-footer {
+    padding: 20px 25px;
+    background: rgba(0, 0, 0, 0.02);
+    display: flex;
+    gap: 12px;
+}
+
+.btn-approve {
+    flex: 1;
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    border: none;
+    color: white;
+    border-radius: 14px;
+    padding: 14px 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+}
+
+.btn-approve:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(76, 175, 80, 0.4);
+    color: white;
+}
+
+.btn-decline {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+    border: none;
+    color: white;
+    border-radius: 14px;
+    padding: 14px 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.3);
+}
+
+.btn-decline:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+}
+
+/* Empty State */
+.empty-state {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    padding: 80px 40px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+}
+
+.empty-icon {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 30px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+}
+
+.empty-icon i {
+    font-size: 4rem;
+    color: #667eea;
+}
+
+.empty-state h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.empty-state p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 0;
+}
+
+/* Gradient Button */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+/* Image Modal */
+.image-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.95);
+    animation: fadeIn 0.3s ease;
+    cursor: pointer;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-close {
+    position: absolute;
+    top: 30px;
+    right: 50px;
+    color: white;
+    font-size: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10000;
+}
+
+.modal-close:hover {
+    color: #667eea;
+    transform: scale(1.2) rotate(90deg);
+}
+
+.modal-image {
+    margin: auto;
+    display: block;
+    max-width: 90%;
+    max-height: 85vh;
+    object-fit: contain;
+    animation: zoomIn 0.3s ease;
+    border-radius: 16px;
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.5);
+    position: relative;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+@keyframes zoomIn {
+    from { transform: translateY(-50%) scale(0.8); }
+    to { transform: translateY(-50%) scale(1); }
+}
+
+.modal-caption {
+    text-align: center;
+    color: white;
+    padding: 20px;
+    font-size: 1.1rem;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .icon-circle i {
+        font-size: 2rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+    }
+
+    .booking-footer {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 576px) {
+    .booking-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .room-info {
+        flex-direction: column;
+    }
+
+    .modal-close {
+        top: 15px;
+        right: 20px;
+        font-size: 35px;
+    }
+}
+</style>
+
+<script>
+// Counter animation
+document.addEventListener('DOMContentLoaded', function() {
+    const counters = document.querySelectorAll('.counter');
+    
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target') || counter.innerText);
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+        
+        const updateCounter = () => {
+            current += step;
+            if (current < target) {
+                counter.innerText = Math.floor(current);
+                requestAnimationFrame(updateCounter);
+            } else {
+                counter.innerText = target;
+            }
+        };
+        
+        updateCounter();
+    });
+});
+
+// View full image function
+function viewFullImage(src) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    
+    modal.style.display = 'block';
+    modalImg.src = src;
+}
+
+// Close modal function
+function closeModal() {
+    document.getElementById('imageModal').style.display = 'none';
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeModal();
+    }
+});
+
+// AOS Animation
+if (typeof AOS !== 'undefined') {
+    AOS.init({
+        duration: 800,
+        once: true,
+        offset: 100
+    });
+}
+</script>
+
+{% endblock %}

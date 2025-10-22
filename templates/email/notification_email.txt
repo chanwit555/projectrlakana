@@ -1,0 +1,12 @@
+สวัสดี {{ user.get_full_name|default:user.username }},
+
+มีประกาศใหม่จากหอพัก:
+
+หัวข้อ: {{ notification.title }}
+
+{{ notification.message }}
+
+คุณสามารถดูการแจ้งเตือนได้ที่ระบบ: {{ notification.url }}
+
+ขอบคุณ,
+ทีมงาน หอพักลักขณา

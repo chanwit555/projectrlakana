@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>การแจ้งเตือนจากหอพักลักขณา</title>
+    <style>
+      body { font-family: Arial, sans-serif; color: #222; }
+      .card { background: #fff; padding: 20px; border-radius: 8px; }
+      .footer { color: #777; font-size: 13px; margin-top: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>สวัสดี {{ user.get_full_name|default:user.username }},</h2>
+      <p>มีประกาศใหม่จากหอพัก:</p>
+      <h3>{{ notification.title }}</h3>
+      <p>{{ notification.message|linebreaks }}</p>
+      {% if notification.url %}
+      <p>ดูรายละเอียดเพิ่มเติม: <a href="{{ notification.url }}">คลิกที่นี่</a></p>
+      {% endif %}
+      <div class="footer">ขอบคุณ,<br>ทีมงาน หอพักลักขณา</div>
+    </div>
+  </body>
+</html>

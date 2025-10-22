@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>สร้าง QR PromptPay</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background: #f8f9fa; }
+        .container { max-width: 420px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px #0001; padding: 32px; }
+        h2 { text-align: center; color: #2c3e50; }
+        label { display: block; margin-top: 18px; font-weight: bold; }
+        input[type=text], input[type=number] { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc; margin-top: 6px; }
+        button { margin-top: 24px; width: 100%; background: #27ae60; color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 1.1em; cursor: pointer; }
+        .qr-img { margin: 24px auto; display: block; border-radius: 10px; border: 1px solid #eee; }
+        .error { color: #e74c3c; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>สร้าง QR PromptPay</h2>
+        <form method="post">
+            {% csrf_token %}
+            <label>เบอร์โทรศัพท์ (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก)</label>
+            <input type="text" name="ppid" maxlength="13" required value="{{ ppid|default:'' }}">
+            <button type="submit">สร้าง QR</button>
+        </form>
+        {% if error %}<div class="error">{{ error }}</div>{% endif %}
+                        {% if qr_code %}
+                                <img class="qr-img" src="{{ qr_code }}" width="260" height="260" alt="PromptPay QR">
+                        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,708 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Animated Header Section -->
+            <div class="text-center text-white mb-5" data-aos="fade-down">
+                <div class="header-icon-wrapper mb-4">
+                    <div class="icon-circle">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                </div>
+                <h1 class="display-3 fw-bold mb-3 gradient-text">แจ้งซ่อม</h1>
+                <p class="lead fs-4 opacity-90">แจ้งปัญหาเพื่อดำเนินการซ่อมแซมอย่างรวดเร็ว</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Main Form -->
+                <div class="col-lg-8">
+                    <div class="card premium-card" data-aos="fade-right">
+                        <div class="card-body p-5">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                
+                                <!-- Room Selection -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem;">
+                                        <i class="fas fa-door-open me-2 text-primary"></i>เลือกห้อง
+                                    </label>
+                                    <div class="select-wrapper">
+                                        <select name="room" class="form-select premium-input" required style="font-size:1.2rem;">
+                                            <option value="">เลือกห้องที่ต้องการแจ้งซ่อม</option>
+                                            {% for room in rooms %}
+                                                <option value="{{ room.id }}">ห้อง {{ room.number }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <i class="fas fa-chevron-down select-icon"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Problem Description -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-4 mb-3" style="font-size:1.35rem; display:block;">
+                                        <i class="fas fa-exclamation-circle me-2 text-warning"></i>รายละเอียดปัญหา
+                                    </label>
+                                    <textarea name="description" class="form-control premium-input" 
+                                            rows="8" required placeholder="กรุณาระบุรายละเอียดของปัญหาที่พบให้ชัดเจน..." style="font-size:1.15rem; min-height:160px; min-width:340px; width:100%; max-width:600px;"></textarea>
+                                    <div class="character-count text-end mt-2">
+                                        <small class="text-muted">0 / 500 ตัวอักษร</small>
+                                    </div>
+                                </div>
+
+                                <!-- Preferred Date -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-5 mb-3">
+                                        <i class="fas fa-calendar-alt me-2 text-success"></i>วันที่สะดวกให้เข้าซ่อม
+                                    </label>
+                                    <input type="date" name="preferred_date" class="form-control premium-input" 
+                                           min="{{ today|date:'Y-m-d' }}">
+                                </div>
+
+                                <!-- Photos -->
+                                <div class="mb-4 form-group-animated">
+                                    <label class="form-label fw-semibold fs-5 mb-3">
+                                        <i class="fas fa-images me-2 text-info"></i>รูปภาพประกอบ
+                                    </label>
+                                    <div class="upload-area" id="uploadArea">
+                                        <input type="file" name="photos" id="photoInput" class="d-none" 
+                                               accept="image/*" multiple>
+                                        <div class="upload-content">
+                                            <i class="fas fa-cloud-upload-alt fs-1 mb-3 text-primary"></i>
+                                            <p class="mb-2 fw-semibold">คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวางที่นี่</p>
+                                            <small class="text-muted">รองรับไฟล์ JPG, PNG, GIF (สูงสุด 5 รูป)</small>
+                                        </div>
+                                        <div id="previewContainer" class="preview-container mt-3"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Priority -->
+                                <div class="mb-5 form-group-animated">
+                                    <label class="form-label fw-semibold fs-5 mb-3">
+                                        <i class="fas fa-flag me-2 text-danger"></i>ระดับความเร่งด่วน
+                                    </label>
+                                    <div class="priority-grid">
+                                        <input type="radio" class="btn-check" name="priority" 
+                                               id="priority1" value="low" checked>
+                                        <label class="priority-card" for="priority1">
+                                            <div class="priority-icon low">
+                                                <i class="fas fa-battery-quarter"></i>
+                                            </div>
+                                            <h6 class="mt-3 mb-1">ไม่เร่งด่วน</h6>
+                                            <small class="text-muted">ซ่อมได้ตามสะดวก</small>
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="priority" 
+                                               id="priority2" value="medium">
+                                        <label class="priority-card" for="priority2">
+                                            <div class="priority-icon medium">
+                                                <i class="fas fa-battery-half"></i>
+                                            </div>
+                                            <h6 class="mt-3 mb-1">ปานกลาง</h6>
+                                            <small class="text-muted">ควรซ่อมในไม่กี่วัน</small>
+                                        </label>
+
+                                        <input type="radio" class="btn-check" name="priority" 
+                                               id="priority3" value="high">
+                                        <label class="priority-card" for="priority3">
+                                            <div class="priority-icon high">
+                                                <i class="fas fa-battery-full"></i>
+                                            </div>
+                                            <h6 class="mt-3 mb-1">เร่งด่วน</h6>
+                                            <small class="text-muted">ต้องการซ่อมด่วน</small>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Buttons -->
+                                <div class="d-flex flex-wrap gap-4 justify-content-between align-items-center mt-4 mb-2" style="row-gap: 18px; column-gap: 24px;">
+                                    <a href="{% url 'room_list' %}" class="btn btn-outline-secondary btn-lg px-5" style="font-size:1.2rem; border-radius:18px; box-shadow:0 2px 8px rgba(102,126,234,0.10); min-width:160px;">
+                                        <i class="fas fa-arrow-left me-2"></i>ยกเลิก
+                                    </a>
+                                    <button type="submit" class="btn btn-gradient btn-lg px-5" style="font-size:1.2rem; border-radius:18px; box-shadow:0 2px 8px rgba(102,126,234,0.10); min-width:180px;">
+                                        <i class="fas fa-paper-plane me-2"></i>ส่งคำขอซ่อม
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Information Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Tips Card -->
+                    <div class="card premium-card mb-4" data-aos="fade-left" data-aos-delay="100" style="margin-top:2.5rem; margin-bottom:2.5rem !important;">
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-4">
+                                <i class="fas fa-lightbulb me-2 text-warning"></i>เคล็ดลับ
+                            </h5>
+                            <div class="tips-list">
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ถ่ายรูปปัญหาให้ชัดเจน จะช่วยให้ประเมินและซ่อมแซมได้เร็วขึ้น</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">แจ้งล่วงหน้า 1-2 วัน เพื่อให้ทีมงานเตรียมพร้อม</p>
+                                    </div>
+                                </div>
+                                <div class="tip-item">
+                                    <div class="tip-icon">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div class="tip-content">
+                                        <p class="mb-0">ถ้ามีเหตุฉุกเฉิน โทรหาเจ้าของหอพักได้ทันที</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Info Card -->
+                    <div class="card premium-card" data-aos="fade-left" data-aos-delay="200">
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-4">
+                                <i class="fas fa-info-circle me-2 text-info"></i>สถานะการซ่อม
+                            </h5>
+                            <div class="status-timeline">
+                                <div class="status-step">
+                                    <div class="status-dot"></div>
+                                    <div class="status-content">
+                                        <p class="fw-semibold mb-1">รับเรื่อง</p>
+                                        <small class="text-muted">ทันทีที่ส่งคำขอ</small>
+                                    </div>
+                                </div>
+                                <div class="status-step">
+                                    <div class="status-dot"></div>
+                                    <div class="status-content">
+                                        <p class="fw-semibold mb-1">ตรวจสอบ</p>
+                                        <small class="text-muted">ภายใน 24 ชั่วโมง</small>
+                                    </div>
+                                </div>
+                                <div class="status-step">
+                                    <div class="status-dot"></div>
+                                    <div class="status-content">
+                                        <p class="fw-semibold mb-1">ดำเนินการ</p>
+                                        <small class="text-muted">ตามวันที่นัดหมาย</small>
+                                    </div>
+                                </div>
+                                <div class="status-step">
+                                    <div class="status-dot"></div>
+                                    <div class="status-content">
+                                        <p class="fw-semibold mb-1">เสร็จสิ้น</p>
+                                        <small class="text-muted">แจ้งผลการซ่อม</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Repairs list (owners see all, tenants see their own) -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-10">
+            <div class="card mb-4" data-aos="fade-up">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3">รายการแจ้งซ่อม</h4>
+                    {% if repairs and repairs.exists %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>ห้อง</th>
+                                    <th>ผู้แจ้ง</th>
+                                    <th>ผู้ติดต่อ</th>
+                                    <th>เบอร์/อีเมล</th>
+                                    <th>ความเร่งด่วน</th>
+                                    <th>สถานะ</th>
+                                    <th>วันที่</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in repairs %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>ห้อง {{ r.room.number }}</td>
+                                    <td>
+                                        {{ r.tenant.get_full_name|default:r.tenant.username }}
+                                        {% if request.user.is_owner %}
+                                        <div class="text-muted">({{ r.tenant.username }})</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if r.contact_name %}
+                                            {{ r.contact_name }}
+                                        {% else %}
+                                            {{ r.tenant.get_full_name|default:r.tenant.username }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div>{{ r.contact_phone }}</div>
+                                        <div class="text-muted">{{ r.contact_email }}</div>
+                                    </td>
+                                    <td>
+                                        {% if r.priority == 'low' %}
+                                            <span class="badge bg-secondary">ไม่เร่งด่วน</span>
+                                        {% elif r.priority == 'medium' %}
+                                            <span class="badge bg-warning text-dark">ปานกลาง</span>
+                                        {% elif r.priority == 'high' %}
+                                            <span class="badge bg-danger">เร่งด่วน</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-dark">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if r.status == 'pending' %}
+                                            <span class="badge bg-primary">รอการตรวจสอบ</span>
+                                        {% elif r.status == 'in_progress' %}
+                                            <span class="badge bg-info text-dark">กำลังดำเนินการ</span>
+                                        {% elif r.status == 'completed' %}
+                                            <span class="badge bg-success">เสร็จสิ้น</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-dark">{{ r.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <p class="text-muted">ยังไม่มีคำขอซ่อมในขณะนี้</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+}
+
+.icon-circle i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    transition: all 0.4s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+}
+
+/* Form Inputs */
+.premium-input {
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.premium-input:focus {
+    background: rgba(102, 126, 234, 0.08);
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.premium-input::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+/* Select Wrapper */
+.select-wrapper {
+    position: relative;
+}
+
+.select-icon {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #667eea;
+    pointer-events: none;
+    transition: transform 0.3s ease;
+}
+
+.select-wrapper:hover .select-icon {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* Upload Area */
+.upload-area {
+    border: 3px dashed rgba(102, 126, 234, 0.3);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(102, 126, 234, 0.03);
+}
+
+.upload-area:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.08);
+    transform: scale(1.02);
+}
+
+.upload-content {
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover .upload-content i {
+    transform: translateY(-5px);
+}
+
+.preview-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+}
+
+/* Priority Grid */
+.priority-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.priority-card {
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 20px;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.priority-card:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+}
+
+.btn-check:checked + .priority-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+}
+
+.btn-check:checked + .priority-card h6,
+.btn-check:checked + .priority-card small {
+    color: white !important;
+}
+
+.priority-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.priority-icon.low {
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+    color: white;
+}
+
+.priority-icon.medium {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    color: white;
+}
+
+.priority-icon.high {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    color: white;
+}
+
+.btn-check:checked + .priority-card .priority-icon {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+/* Gradient Button */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-outline-secondary {
+    border: 2px solid #e0e0e0;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    background: #f5f5f5;
+    border-color: #d0d0d0;
+    transform: translateY(-3px);
+}
+
+/* Tips List */
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.tip-item {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateX(5px);
+}
+
+.tip-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.tip-content p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Status Timeline */
+.status-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    position: relative;
+    padding-left: 30px;
+}
+
+.status-timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+}
+
+.status-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    position: relative;
+}
+
+.status-dot {
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    flex-shrink: 0;
+    position: absolute;
+    left: -29px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 25px rgba(102, 126, 234, 0.7);
+    }
+}
+
+.status-content p {
+    margin-bottom: 0;
+}
+
+/* Form Group Animation */
+.form-group-animated {
+    animation: slideInUp 0.5s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Character Count */
+.character-count {
+    opacity: 0.7;
+    font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .priority-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .icon-circle i {
+        font-size: 2rem;
+    }
+}
+</style>
+
+<script>
+// Character Counter
+document.querySelector('textarea[name="description"]').addEventListener('input', function() {
+    const maxLength = 500;
+    const currentLength = this.value.length;
+    const counter = this.closest('.form-group-animated').querySelector('.character-count small');
+    counter.textContent = `${currentLength} / ${maxLength} ตัวอักษร`;
+    
+    if (currentLength > maxLength * 0.9) {
+        counter.style.color = '#ff6b6b';
+    } else {
+        counter.style.color = '';
+    }
+});
+
+// File Upload Handler
+const uploadArea = document.getElementById('uploadArea');
+const photoInput = document.getElementById('photoInput');
+const previewContainer = document.getElementById('previewContainer');
+
+uploadArea.addEventListener('click', () => photoInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#667eea';
+    uploadArea.style.background = 'rgba(102, 126, 234, 0.15)';
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+    photoInput.files = e.dataTransfer.files;
+    handleFiles(e.dataTransfer.files);
+});
+
+photoInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+});
+
+function handleFiles(files) {
+    previewContainer.innerHTML = '';
+    Array.from(files).slice(0, 5).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.style.width = '100%';
+            img.style.height = '100px';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '12px';
+            img.style.border = '3px solid #667eea';
+            previewContainer.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+{% endblock %}

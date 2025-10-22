@@ -1,0 +1,388 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="login-container">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <div class="container position-relative mt-6 mb-6">
+        <!-- Header Section -->
+        <div class="text-center text-white mb-6" data-aos="fade-down">
+            <div class="header-icon-wrapper mb-5">
+                <div class="icon-circle">
+                    <i class="fas fa-user-lock"></i>
+                </div>
+            </div>
+            <h2 class="display-4 fw-bold mb-4 gradient-text">เข้าสู่ระบบ</h2>
+            <p class="lead fs-5 opacity-90 text-center mx-auto" style="max-width: 500px;">
+                ลงชื่อเข้าใช้เพื่อเข้าถึงระบบหอพักลักขณาอย่างปลอดภัย
+            </p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="row justify-content-center" data-aos="fade-up">
+            <div class="col-lg-6">
+                <div class="card premium-card p-5 shadow-lg">
+                    <form method="post" novalidate id="login-form">
+                        {% csrf_token %}
+                        <!-- Status Indicator -->
+                        <div class="status-indicator mb-4" id="status-indicator">
+                            <span class="status-text">พร้อมใช้งาน</span>
+                        </div>
+                        <div class="mb-5">
+                            <label for="id_username" class="form-label fw-bold text-primary">ชื่อผู้ใช้:</label>
+                            <input type="text" name="username" id="id_username" class="form-control premium-input" required autofocus>
+                        </div>
+                        <div class="mb-5">
+                            <label for="id_password" class="form-label fw-bold text-primary">รหัสผ่าน:</label>
+                            <input type="password" name="password" id="id_password" class="form-control premium-input" required>
+                        </div>
+                        <!-- CAPTCHA Placeholder -->
+                        <div class="mb-5" id="captcha-container">
+                            <label class="form-label fw-bold text-primary">ยืนยันว่าไม่ใช่บอท:</label>
+                            <input type="text" id="captcha" class="form-control premium-input" placeholder="กรุณากรอกข้อความที่เห็น" required disabled>
+                            <small class="text-muted">*โปรดติดตั้ง reCAPTCHA หรือระบบยืนยันอื่นๆ ใน backend</small>
+                        </div>
+                        <button type="submit" class="btn btn-gradient btn-lg w-100 mb-4" id="submit-btn" disabled>
+                            <i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ
+                            <span class="loading-spinner" style="display:none;"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                        <div class="text-center">
+                            <a href="{% url 'signup' %}" class="btn btn-link text-decoration-none text-primary fw-semibold">
+                                <i class="fas fa-user-plus me-2"></i>สมัครสมาชิก
+                            </a>
+                        </div>
+                    </form>
+                    <div class="text-center mt-3 text-muted">
+                        <small>ลืมรหัสผ่าน? <a href="{% url 'password_reset' %}" class="text-primary">กู้คืนที่นี่</a></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Container */
+.login-container {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: floatOrb 20s ease-in-out infinite;
+}
+
+.orb-1 {
+    width: 400px;
+    height: 400px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    top: -150px;
+    left: -150px;
+}
+
+.orb-2 {
+    width: 300px;
+    height: 300px;
+    background: linear-gradient(135deg, #667eea 50%, #764ba2 100%);
+    bottom: -100px;
+    right: -100px;
+    animation-delay: 10s;
+}
+
+@keyframes floatOrb {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(50px, -50px) scale(1.1); }
+}
+
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 15px 50px rgba(102, 126, 234, 0.6);
+}
+
+.icon-circle i {
+    font-size: 3rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(102, 126, 234, 0.15);
+    transition: all 0.4s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 80px rgba(102, 126, 234, 0.25);
+}
+
+/* Status Indicator */
+.status-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    background: rgba(72, 187, 120, 0.1);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    transition: background 0.3s ease;
+}
+
+.status-indicator.error {
+    background: rgba(237, 137, 54, 0.1);
+}
+
+.status-text {
+    font-size: 1rem;
+    color: #48bb78;
+    font-weight: 500;
+}
+
+.status-indicator.error .status-text {
+    color: #ed8936;
+}
+
+/* Premium Input */
+.premium-input {
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.premium-input:focus {
+    background: rgba(102, 126, 234, 0.1);
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.premium-input:invalid {
+    border-color: #ed8936;
+}
+
+.premium-input::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+/* Gradient Button */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 20px;
+    padding: 12px 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-gradient::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+}
+
+.btn-gradient:hover::before {
+    transform: translateX(100%);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-gradient:disabled {
+    background: rgba(102, 126, 234, 0.5);
+    cursor: not-allowed;
+}
+
+.btn-gradient .loading-spinner {
+    margin-left: 0.5rem;
+    display: none;
+}
+
+.btn-gradient.loading .loading-spinner {
+    display: inline-block;
+}
+
+.btn-link {
+    font-size: 1rem;
+    transition: color 0.3s ease;
+}
+
+.btn-link:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+/* Spacing and Responsive */
+.mt-6 { margin-top: 4rem !important; }
+.mb-6 { margin-bottom: 4rem !important; }
+.mb-5 { margin-bottom: 3rem !important; }
+
+@media (max-width: 992px) {
+    .icon-circle {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .icon-circle i {
+        font-size: 2.5rem;
+    }
+
+    .premium-card {
+        padding: 3rem;
+    }
+
+    .lead {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .col-lg-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .premium-input {
+        font-size: 1rem;
+    }
+
+    .btn-gradient {
+        padding: 10px 20px;
+    }
+}
+</style>
+
+{% block extra_js %}
+<script>
+// Enable submit button only if all fields are valid
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('login-form');
+    const inputs = document.querySelectorAll('.premium-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const statusIndicator = document.getElementById('status-indicator');
+
+    function checkValidity() {
+        let allValid = true;
+        inputs.forEach(input => {
+            if (!input.checkValidity()) {
+                allValid = false;
+                if (input.value === '') {
+                    input.setCustomValidity('กรุณากรอกข้อมูลในช่องนี้');
+                } else {
+                    input.setCustomValidity('');
+                }
+            }
+        });
+        submitBtn.disabled = !allValid || (form.checkValidity() && !allValid);
+        statusIndicator.classList.toggle('error', !allValid);
+        statusIndicator.querySelector('.status-text').textContent = allValid ? 'พร้อมใช้งาน' : 'กรุณากรอกข้อมูลให้ครบถ้วน';
+    }
+
+    inputs.forEach(input => {
+        input.addEventListener('input', checkValidity);
+        input.addEventListener('invalid', function(event) {
+            event.preventDefault();
+            if (!input.value) {
+                input.setCustomValidity('กรุณากรอกข้อมูลในช่องนี้');
+            } else {
+                input.setCustomValidity('');
+            }
+            checkValidity();
+        });
+    });
+
+    // Placeholder CAPTCHA logic (replace with real CAPTCHA)
+    const captchaInput = document.getElementById('captcha');
+    captchaInput.addEventListener('input', function () {
+        if (captchaInput.value.length > 0) {
+            checkValidity();
+        }
+    });
+
+    // Form submission with loading state
+    form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            checkValidity();
+            return;
+        }
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        // Simulate form submission (replace with actual submission logic)
+        setTimeout(() => {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            // Add success/error handling here
+        }, 2000); // Simulated delay
+    });
+
+    // Rate-limiting note (implement in backend)
+    console.log('Note: Implement rate-limiting in backend to prevent brute-force attacks.');
+});
+</script>
+{% endblock %}
+{% endblock %}

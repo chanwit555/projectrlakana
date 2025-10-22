@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+
+{% block title %}การจองของฉัน - หอพักลักขณา{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 1.1rem;
+    }
+
+    /* Booking Cards */
+    .bookings-grid {
+        display: grid;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .booking-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 16px;
+        padding: 25px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .booking-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .booking-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+        border-color: #667eea;
+    }
+
+    .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .room-info h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+
+    .room-number {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .booking-amount {
+        text-align: right;
+    }
+
+    .amount-label {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-bottom: 5px;
+    }
+
+    .amount-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .booking-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: white;
+        border-radius: 12px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .detail-icon {
+        font-size: 1.3rem;
+    }
+
+    .detail-content {
+        flex: 1;
+    }
+
+    .detail-label {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-bottom: 2px;
+    }
+
+    .detail-value {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+        border: 2px solid #fbbf24;
+    }
+
+    .status-paid {
+        background: #dbeafe;
+        color: #1e40af;
+        border: 2px solid #3b82f6;
+    }
+
+    .status-approved {
+        background: #d1fae5;
+        color: #065f46;
+        border: 2px solid #10b981;
+    }
+
+    .status-declined {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 2px solid #ef4444;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-warning {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        color: #78350f;
+    }
+
+    .btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(251, 191, 36, 0.4);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        color: #64748b;
+        margin-bottom: 15px;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        margin-bottom: 25px;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 2rem;
+        }
+
+        .booking-header {
+            flex-direction: column;
+        }
+
+        .booking-amount {
+            text-align: left;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 การจองของฉัน</h1>
+    <p>ติดตามและจัดการการจองห้องพักของคุณ</p>
+</div>
+
+{% if bookings %}
+<div class="bookings-grid">
+    {% for b in bookings %}
+    <div class="booking-card">
+        <div class="booking-header">
+            <div class="room-info">
+                <h3>ห้อง <span class="room-number">{{ b.room.number }}</span></h3>
+            </div>
+            <div class="booking-amount">
+                <div class="amount-label">ยอดชำระ</div>
+                <div class="amount-value">{{ b.amount|floatformat:2 }} ฿</div>
+            </div>
+        </div>
+
+        <div class="booking-details">
+            <div class="detail-item">
+                <div class="detail-icon">📅</div>
+                <div class="detail-content">
+                    <div class="detail-label">วันที่จอง</div>
+                    <div class="detail-value">{{ b.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-icon">
+                    {% if not b.is_paid %}⏳
+                    {% elif b.is_paid and not b.owner_approved %}⏰
+                    {% elif b.owner_approved %}✅
+                    {% else %}❌{% endif %}
+                </div>
+                <div class="detail-content">
+                    <div class="detail-label">สถานะ</div>
+                    <div class="detail-value">
+                        {% if not b.is_paid %}
+                            <span class="status-badge status-pending">รอชำระเงิน</span>
+                        {% elif b.is_paid and not b.owner_approved %}
+                            <span class="status-badge status-paid">รออนุมัติ</span>
+                        {% elif b.owner_approved %}
+                            <span class="status-badge status-approved">อนุมัติแล้ว</span>
+                        {% else %}
+                            <span class="status-badge status-declined">ปฏิเสธ</span>
+                        {% endif %}
+                        {% if b.has_moveout %}
+                            <div style="margin-top:8px;"><span class="status-badge status-pending">มีคำขอย้ายออก</span></div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'waiting_for_payment' b.id %}" class="btn btn-primary">
+                👁️ ดูรายละเอียด
+            </a>
+            {% if not user.is_owner %}
+                <a href="{% url 'request_move_out' b.room.id %}" class="btn btn-warning">
+                    🚚 แจ้งย้ายออก
+                </a>
+            {% endif %}
+            {% if not b.is_paid %}
+                <a href="{% url 'upload_payment_proof' b.id %}" class="btn btn-warning">
+                    📤 อัปโหลดหลักฐาน
+                </a>
+                <a href="{% url 'payment_qr' amount=b.amount %}" class="btn btn-success">
+                    💳 ชำระด้วย QR Code
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🏠</div>
+    <h3>ยังไม่มีการจอง</h3>
+    <p>คุณยังไม่มีรายการจองห้องพัก เริ่มต้นจองห้องได้เลย!</p>
+    <a href="{% url 'room_list' %}" class="btn-back">
+        🔍 เลือกห้องพัก
+    </a>
+</div>
+{% endif %}
+
+{% if bookings %}
+<div style="text-align: center; margin-top: 30px;">
+    <a href="{% url 'room_list' %}" class="btn-back">
+        ← กลับไปหน้ารายการห้อง
+    </a>
+</div>
+{% endif %}
+{% endblock %}

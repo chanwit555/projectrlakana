@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-6 mb-6">
+    <!-- Header Section -->
+    <div class="text-center text-white mb-6" data-aos="fade-down">
+        <div class="header-icon-wrapper mb-5">
+            <div class="icon-circle">
+                <i class="fas fa-user-lock"></i>
+            </div>
+        </div>
+        <h2 class="display-4 fw-bold mb-4 gradient-text">เข้าสู่ระบบ</h2>
+        <p class="lead fs-5 opacity-90 text-center mx-auto" style="max-width: 500px;">
+            ลงชื่อเข้าใช้เพื่อเข้าถึงระบบหอพักลักขณาอย่างปลอดภัย
+        </p>
+    </div>
+
+    <!-- Login Form -->
+    <div class="row justify-content-center" data-aos="fade-up">
+        <div class="col-lg-6">
+            <div class="card premium-card p-5 shadow-lg">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="id_username" class="form-label fw-bold text-primary">ชื่อผู้ใช้:</label>
+                        <input type="text" name="username" id="id_username" class="form-control premium-input" required autofocus>
+                    </div>
+                    <div class="mb-4">
+                        <label for="id_password" class="form-label fw-bold text-primary">รหัสผ่าน:</label>
+                        <input type="password" name="password" id="id_password" class="form-control premium-input" required>
+                    </div>
+                    <!-- CAPTCHA Placeholder -->
+                    <div class="mb-4" id="captcha-container">
+                        <label class="form-label fw-bold text-primary">ยืนยันว่าไม่ใช่บอท:</label>
+                        <input type="text" id="captcha" class="form-control premium-input" placeholder="กรุณากรอกข้อความที่เห็น" required disabled>
+                        <small class="text-muted">*โปรดติดตั้ง reCAPTCHA หรือระบบยืนยันอื่นๆ ใน backend</small>
+                    </div>
+                    <button type="submit" class="btn btn-gradient btn-lg w-100 mb-3" id="submit-btn" disabled>
+                        <i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ
+                    </button>
+                    <div class="text-center">
+                        <a href="{% url 'signup' %}" class="btn btn-link text-decoration-none text-primary fw-semibold">
+                            <i class="fas fa-user-plus me-2"></i>สมัครสมาชิก
+                        </a>
+                    </div>
+                </form>
+                <div class="text-center mt-3 text-muted">
+                    <small>ลืมรหัสผ่าน? <a href="{% url 'password_reset' %}" class="text-primary">กู้คืนที่นี่</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 15px 50px rgba(102, 126, 234, 0.6);
+}
+
+.icon-circle i {
+    font-size: 3rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(102, 126, 234, 0.15);
+    transition: all 0.4s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 80px rgba(102, 126, 234, 0.25);
+}
+
+/* Premium Input */
+.premium-input {
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.premium-input:focus {
+    background: rgba(102, 126, 234, 0.1);
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.premium-input::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+/* Gradient Button */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 20px;
+    padding: 12px 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-gradient:disabled {
+    background: rgba(102, 126, 234, 0.5);
+    cursor: not-allowed;
+}
+
+.btn-link {
+    font-size: 1rem;
+    transition: color 0.3s ease;
+}
+
+.btn-link:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+/* Spacing and Responsive */
+.mt-6 { margin-top: 4rem !important; }
+.mb-6 { margin-bottom: 4rem !important; }
+
+@media (max-width: 992px) {
+    .icon-circle {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .icon-circle i {
+        font-size: 2.5rem;
+    }
+
+    .premium-card {
+        padding: 3rem;
+    }
+
+    .lead {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .col-lg-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .premium-input {
+        font-size: 1rem;
+    }
+}
+</style>
+
+{% block extra_js %}
+<script>
+// Enable submit button only if all fields are valid
+document.addEventListener('DOMContentLoaded', function () {
+    const inputs = document.querySelectorAll('.premium-input');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function checkValidity() {
+        let allValid = true;
+        inputs.forEach(input => {
+            if (!input.checkValidity()) {
+                allValid = false;
+            }
+        });
+        submitBtn.disabled = !allValid;
+    }
+
+    inputs.forEach(input => {
+        input.addEventListener('input', checkValidity);
+    });
+
+    // Placeholder CAPTCHA logic (replace with real CAPTCHA)
+    const captchaInput = document.getElementById('captcha');
+    captchaInput.addEventListener('input', function () {
+        if (captchaInput.value.length > 0) {
+            checkValidity();
+        }
+    });
+});
+
+// Rate-limiting note (implement in backend)
+console.log('Note: Implement rate-limiting in backend to prevent brute-force attacks.');
+</script>
+{% endblock %}
+{% endblock %}

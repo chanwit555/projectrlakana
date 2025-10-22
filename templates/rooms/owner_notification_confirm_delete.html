@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}ยืนยันการลบการแจ้งเตือน{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card p-4">
+        <h3>ยืนยันการลบ</h3>
+        <p>คุณแน่ใจไหมว่าจะลบการแจ้งเตือน: <strong>{{ notification.title }}</strong></p>
+        <form method="post">
+            {% csrf_token %}
+            <a href="{% url 'owner_notifications' %}" class="btn btn-secondary me-2">ยกเลิก</a>
+            <button type="submit" class="btn btn-danger">ลบ</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1061 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}อัปโหลดหลักฐานการโอน - ระบบจองห้องพัก{% endblock %}
+{% block content %}
+
+<div class="upload-payment-container">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="container position-relative py-5">
+        <!-- Header Section -->
+        <div class="header-section text-center mb-5" data-aos="fade-down">
+            <div class="floating-icon-wrapper">
+                <div class="icon-ring ring-1"></div>
+                <div class="icon-ring ring-2"></div>
+                <div class="icon-center">
+                    <i class="fas fa-receipt"></i>
+                </div>
+            </div>
+            <h1 class="display-3 fw-bold mb-3 shine-text">อัปโหลดหลักฐานการชำระเงิน</h1>
+            <p class="lead-text mx-auto">กรุณาแนบสลิปหรือหลักฐานการโอนเงินของคุณ</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Booking Details Card -->
+                <div class="booking-details-card premium-card mb-4" data-aos="fade-up">
+                    <div class="card-header-section">
+                        <div class="header-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="header-content">
+                            <h4 class="header-title">รายละเอียดการจอง</h4>
+                            <p class="header-subtitle">ตรวจสอบข้อมูลให้ถูกต้องก่อนดำเนินการ</p>
+                        </div>
+                    </div>
+                    
+                    <div class="booking-grid">
+                        <div class="booking-item">
+                            <div class="booking-icon room">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div class="booking-content">
+                                <span class="booking-label">หมายเลขห้อง</span>
+                                <span class="booking-value">{{ booking.room.number }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="booking-item">
+                            <div class="booking-icon price">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="booking-content">
+                                <span class="booking-label">ยอดชำระ</span>
+                                <span class="booking-value">฿{{ booking.amount|floatformat:0 }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="booking-item">
+                            <div class="booking-icon date">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="booking-content">
+                                <span class="booking-label">วันที่จอง</span>
+                                <span class="booking-value">{{ booking.created_at|date:"d/m/Y H:i" }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="booking-item">
+                            <div class="booking-icon status">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="booking-content">
+                                <span class="booking-label">สถานะ</span>
+                                <span class="status-badge">
+                                    <i class="fas fa-clock"></i>
+                                    รอการชำระเงิน
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Form Card -->
+                <div class="upload-form-card premium-card mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header-section">
+                        <div class="header-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="header-content">
+                            <h4 class="header-title">อัปโหลดหลักฐาน</h4>
+                            <p class="header-subtitle">แนบสลิปหรือหลักฐานการชำระเงิน (JPG/PNG/PDF)</p>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{% url 'upload_payment_proof' booking.id %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Upload Area -->
+                        <div class="upload-zone">
+                            <input type="file" class="file-input" id="proof" name="proof" accept="image/*,.pdf" required onchange="previewImage(event)">
+                            
+                            <div class="upload-content" id="uploadContent">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <h5 class="upload-title">ลากไฟล์มาวางที่นี่</h5>
+                                <p class="upload-subtitle">หรือคลิกเพื่อเลือกไฟล์</p>
+                                <div class="upload-info">
+                                    <span class="info-badge">
+                                        <i class="fas fa-check-circle"></i>
+                                        JPG, PNG, PDF
+                                    </span>
+                                    <span class="info-badge">
+                                        <i class="fas fa-file-alt"></i>
+                                        ไม่เกิน 5MB
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="preview-container d-none" id="imagePreview">
+                                <div class="preview-wrapper">
+                                    <img src="" alt="Preview" class="preview-image">
+                                    <button type="button" class="remove-btn" onclick="removeImage()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="preview-label">
+                                    <i class="fas fa-check-circle"></i>
+                                    ตัวอย่างหลักฐานที่เลือก
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alternative Select Button -->
+                        <div class="select-file-wrapper">
+                            <button type="button" class="select-file-btn" onclick="document.getElementById('proof').click();">
+                                <i class="fas fa-folder-open"></i>
+                                เลือกไฟล์จากเครื่อง
+                            </button>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <a href="{% url 'room_list' %}" class="action-btn btn-cancel">
+                                <i class="fas fa-times"></i>
+                                <span>ยกเลิก</span>
+                            </a>
+                            <button id="submitProofBtn" type="submit" class="action-btn btn-submit">
+                                <i class="fas fa-check-circle"></i>
+                                <span>อัปโหลดหลักฐาน</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Information Card -->
+                <div class="info-card premium-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-header-section">
+                        <div class="header-icon warning">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="header-content">
+                            <h4 class="header-title">หมายเหตุสำคัญ</h4>
+                            <p class="header-subtitle">ข้อควรทราบก่อนดำเนินการ</p>
+                        </div>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-icon-wrapper success">
+                                <div class="info-icon">
+                                    <i class="fas fa-check-double"></i>
+                                </div>
+                            </div>
+                            <div class="info-content">
+                                <h6 class="info-title">ตรวจสอบยอดเงิน</h6>
+                                <p class="info-text">กรุณาตรวจสอบความถูกต้องของจำนวนเงินที่โอน</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon-wrapper warning">
+                                <div class="info-icon">
+                                    <i class="fas fa-hourglass-half"></i>
+                                </div>
+                            </div>
+                            <div class="info-content">
+                                <h6 class="info-title">รอการอนุมัติ</h6>
+                                <p class="info-text">หลังอัปโหลด กรุณารอการตรวจสอบจากเจ้าของหอ</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon-wrapper info">
+                                <div class="info-icon">
+                                    <i class="fas fa-headset"></i>
+                                </div>
+                            </div>
+                            <div class="info-content">
+                                <h6 class="info-title">ติดต่อสอบถาม</h6>
+                                <p class="info-text">หากมีข้อสงสัย กรุณาติดต่อเจ้าของหอโดยตรง</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    --warning-gradient: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+    --info-gradient: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+    --danger-gradient: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+}
+
+/* Container */
+.upload-payment-container {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: floatOrb 20s ease-in-out infinite;
+}
+
+.orb-1 {
+    width: 500px;
+    height: 500px;
+    background: var(--primary-gradient);
+    top: -200px;
+    left: -200px;
+}
+
+.orb-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--warning-gradient);
+    bottom: -150px;
+    right: -150px;
+    animation-delay: 7s;
+}
+
+.orb-3 {
+    width: 350px;
+    height: 350px;
+    background: var(--success-gradient);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: 14s;
+}
+
+@keyframes floatOrb {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(100px, -100px) scale(1.1); }
+    66% { transform: translate(-100px, 100px) scale(0.9); }
+}
+
+/* Header Section */
+.header-section {
+    margin-bottom: 4rem;
+    animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.floating-icon-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 2rem;
+}
+
+.icon-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    animation: rotate 15s linear infinite;
+}
+
+.ring-1 {
+    width: 140px;
+    height: 140px;
+    top: 0;
+    left: 0;
+}
+
+.ring-2 {
+    width: 100px;
+    height: 100px;
+    top: 20px;
+    left: 20px;
+    animation-direction: reverse;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.icon-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 15px 50px rgba(102, 126, 234, 0.6);
+    animation: pulseIcon 2s ease-in-out infinite;
+}
+
+@keyframes pulseIcon {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.icon-center i {
+    font-size: 2rem;
+    color: white;
+}
+
+.shine-text {
+    background: linear-gradient(90deg, #fff 0%, #667eea 50%, #fff 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shineText 3s linear infinite;
+}
+
+@keyframes shineText {
+    to { background-position: 200% center; }
+}
+
+.lead-text {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.25rem;
+    max-width: 600px;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 1;
+    animation: fadeInUp 0.6s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+}
+
+/* Card Header Section */
+.card-header-section {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.header-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--primary-gradient);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    animation: floatingAnimation 3s ease-in-out infinite;
+}
+
+@keyframes floatingAnimation {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.header-icon.warning {
+    background: var(--warning-gradient);
+}
+
+.header-content {
+    flex: 1;
+}
+
+.header-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.25rem;
+}
+
+.header-subtitle {
+    color: #718096;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Booking Details Grid */
+.booking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.booking-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 18px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.booking-item:hover {
+    background: white;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.booking-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.booking-icon.room {
+    background: var(--primary-gradient);
+}
+
+.booking-icon.price {
+    background: var(--success-gradient);
+}
+
+.booking-icon.date {
+    background: var(--info-gradient);
+}
+
+.booking-icon.status {
+    background: var(--warning-gradient);
+}
+
+.booking-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.booking-label {
+    font-size: 0.875rem;
+    color: #718096;
+    margin-bottom: 0.25rem;
+}
+
+.booking-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--warning-gradient);
+    color: white;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Upload Zone */
+.upload-zone {
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+.file-input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.upload-content {
+    min-height: 320px;
+    border: 3px dashed rgba(102, 126, 234, 0.3);
+    border-radius: 25px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.upload-content:hover {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    transform: translateY(-5px);
+}
+
+.upload-icon {
+    width: 100px;
+    height: 100px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    animation: floatingAnimation 3s ease-in-out infinite;
+}
+
+.upload-icon i {
+    font-size: 3rem;
+    color: white;
+}
+
+.upload-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+}
+
+.upload-subtitle {
+    color: #718096;
+    margin-bottom: 1.5rem;
+}
+
+.upload-info {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: white;
+    border-radius: 20px;
+    color: #667eea;
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+/* Preview Container */
+.preview-container {
+    padding: 2rem;
+    text-align: center;
+}
+
+.preview-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.preview-image {
+    max-height: 400px;
+    max-width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+    animation: scaleIn 0.5s ease;
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.remove-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 40px;
+    height: 40px;
+    background: var(--danger-gradient);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+    z-index: 3;
+    pointer-events: auto;
+}
+
+.remove-btn:hover {
+    transform: scale(1.1) rotate(90deg);
+    box-shadow: 0 8px 25px rgba(245, 101, 101, 0.6);
+}
+
+.preview-label {
+    margin-top: 1rem;
+    color: #48bb78;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+/* Select File Button */
+.select-file-wrapper {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.select-file-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: rgba(102, 126, 234, 0.1);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50px;
+    color: #667eea;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.select-file-btn:hover {
+    background: var(--primary-gradient);
+    border-color: transparent;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    z-index: 3;
+    pointer-events: auto !important;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+    pointer-events: none;
+}
+
+.action-btn:hover::before {
+    transform: translateX(100%);
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+}
+
+.btn-cancel {
+    background: rgba(108, 117, 125, 0.1);
+    color: #495057;
+    border: 2px solid rgba(108, 117, 125, 0.2);
+}
+
+.btn-cancel:hover {
+    background: rgba(108, 117, 125, 0.2);
+    box-shadow: 0 8px 25px rgba(108, 117, 125, 0.2);
+    color: #495057;
+}
+
+.btn-submit {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-submit:hover {
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+/* Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    background: rgba(248, 250, 252, 0.6);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.info-item:hover {
+    background: white;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.info-icon-wrapper {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.info-icon-wrapper.success {
+    background: var(--success-gradient);
+}
+
+.info-icon-wrapper.warning {
+    background: var(--warning-gradient);
+}
+
+.info-icon-wrapper.info {
+    background: var(--info-gradient);
+}
+
+.info-icon {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.info-content {
+    flex: 1;
+}
+
+.info-title {
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.info-text {
+    color: #718096;
+    margin: 0;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* Drag and Drop States */
+.upload-zone.drag-over .upload-content {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    transform: scale(1.02);
+}
+
+/* Utility */
+.d-none {
+    display: none !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-section {
+        margin-bottom: 3rem;
+    }
+
+    .floating-icon-wrapper {
+        width: 100px;
+        height: 100px;
+    }
+
+    .icon-center {
+        width: 60px;
+        height: 60px;
+    }
+
+    .icon-center i {
+        font-size: 1.5rem;
+    }
+
+    .ring-1 {
+        width: 100px;
+        height: 100px;
+    }
+
+    .ring-2 {
+        width: 70px;
+        height: 70px;
+        top: 15px;
+        left: 15px;
+    }
+
+    .premium-card {
+        padding: 1.5rem;            
+        border-radius: 20px;
+    }
+    .card-header-section {
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+    }
+    .header-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+    .header-title {
+        font-size: 1.25rem;
+    }
+    .upload-content {
+        min-height: 240px;
+        padding: 2rem;
+    }
+    .upload-icon {
+        width: 80px;
+        height: 80px;
+    }
+    .upload-icon i {
+        font-size: 2.5rem;
+    }
+
+</style>
+
+{% block extra_js %}
+<script>
+// Preview selected file (image or pdf). Defensive checks for element existence.
+function previewImage(event) {
+    try {
+        var input = event.target || event.srcElement;
+        var files = input.files || (event.target && event.target.files) || [];
+        var preview = document.getElementById('imagePreview');
+        var uploadContent = document.getElementById('uploadContent');
+        if (!preview || !uploadContent) return;
+
+        if (!files || files.length === 0) {
+            preview.classList.add('d-none');
+            uploadContent.classList.remove('d-none');
+            return;
+        }
+
+        var f = files[0];
+        var img = preview.querySelector('.preview-image');
+
+        // Show preview container
+        preview.classList.remove('d-none');
+        uploadContent.classList.add('d-none');
+
+        if (!f) return;
+
+        var type = f.type || '';
+        if (type.startsWith('image/')) {
+            // show image
+            if (img) {
+                img.src = URL.createObjectURL(f);
+                img.style.display = '';
+            }
+        } else {
+            // not an image - show a simple placeholder image or hide image element
+            if (img) {
+                img.style.display = 'none';
+            }
+            // optionally show filename in preview-label
+            var label = preview.querySelector('.preview-label');
+            if (label) {
+                label.textContent = 'ไฟล์ที่เลือก: ' + (f.name || 'ไม่ทราบชื่อไฟล์');
+            }
+        }
+    } catch (err) {
+        // swallow errors to avoid breaking the page
+        console.warn('previewImage error', err);
+    }
+}
+
+function removeImage() {
+    try {
+        var input = document.getElementById('proof');
+        var preview = document.getElementById('imagePreview');
+        var uploadContent = document.getElementById('uploadContent');
+        if (!input || !preview || !uploadContent) return;
+
+        input.value = '';
+        preview.classList.add('d-none');
+        uploadContent.classList.remove('d-none');
+        var img = preview.querySelector('.preview-image');
+        if (img) img.src = '';
+        var label = preview.querySelector('.preview-label');
+        if (label) label.textContent = 'ตัวอย่างหลักฐานที่เลือก';
+    } catch (err) {
+        console.warn('removeImage error', err);
+    }
+}
+
+// Drag-and-drop handlers and file validation
+(function(){
+    var zone = document.querySelector('.upload-zone');
+    var input = document.getElementById('proof');
+    var submitBtn = document.getElementById('submitProofBtn');
+    var maxBytes = 5 * 1024 * 1024; // 5MB
+    var allowedTypes = ['image/jpeg','image/png','application/pdf'];
+
+    if (!zone || !input) return;
+
+    zone.addEventListener('dragenter', function(e){
+        e.preventDefault();
+        zone.classList.add('drag-over');
+    });
+    zone.addEventListener('dragover', function(e){ e.preventDefault(); });
+    zone.addEventListener('dragleave', function(e){ e.preventDefault(); zone.classList.remove('drag-over'); });
+    zone.addEventListener('drop', function(e){
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        var dt = e.dataTransfer;
+        if (!dt || !dt.files || dt.files.length === 0) return;
+        input.files = dt.files;
+        previewImage({ target: input });
+    });
+
+    // Validate on submit click
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function(ev){
+            try {
+                var files = input.files;
+                if (!files || files.length === 0) {
+                    ev.preventDefault();
+                    alert('กรุณาเลือกไฟล์หลักฐานก่อนอัปโหลด');
+                    return;
+                }
+                var f = files[0];
+                if (f.size > maxBytes) {
+                    ev.preventDefault();
+                    alert('ขนาดไฟล์เกิน 5MB กรุณาเลือกรูปภาพหรือไฟล์ขนาดเล็กลง');
+                    return;
+                }
+                var type = (f.type || '').toLowerCase();
+                var ok = allowedTypes.indexOf(type) !== -1;
+                if (!ok) {
+                    // fallback check by extension
+                    var name = (f.name || '').toLowerCase();
+                    if (!(name.endsWith('.pdf') || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.png'))) {
+                        ev.preventDefault();
+                        alert('ชนิดไฟล์ไม่รองรับ: กรุณาอัปโหลด JPG, PNG หรือ PDF');
+                        return;
+                    }
+                }
+                // allow submit
+            } catch (err) {
+                console.warn('submit validation error', err);
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}
+
+{% endblock %}

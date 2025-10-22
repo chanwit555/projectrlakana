@@ -1,0 +1,786 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="room-detail-container">
+<style>
+/* Carousel styles */
+.carousel { position: relative; overflow: hidden; }
+.carousel-track { display:flex; transition: transform 0.35s ease; }
+.carousel-slide { min-width:100%; box-sizing:border-box; display:flex; justify-content:center; align-items:center; }
+.carousel-image { width:100%; height:400px; object-fit:cover; }
+.carousel-btn { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.4); color:white; border:none; padding:0.6rem 0.9rem; border-radius:6px; cursor:pointer; z-index:5; }
+.carousel-btn.prev { left:12px; }
+.carousel-btn.next { right:12px; }
+.carousel-thumbs { display:flex; gap:8px; justify-content:center; padding:12px; margin-top:8px; }
+.carousel-thumbs .thumb { border:2px solid transparent; padding:2px; background:white; border-radius:6px; cursor:pointer; }
+.carousel-thumbs .thumb img { width:80px; height:50px; object-fit:cover; display:block; border-radius:4px; }
+.carousel-thumbs .thumb.active { border-color:var(--primary-gradient); box-shadow:0 6px 20px rgba(102,126,234,0.3); }
+@media (max-width:768px) { .carousel-image { height:280px; } .carousel-thumbs .thumb img{ width:64px;height:44px;} }
+</style>
+
+{% block extra_js %}
+<script>
+(function(){
+    var carousel = document.getElementById('roomCarousel');
+    if (!carousel) return;
+    var track = carousel.querySelector('.carousel-track');
+    var slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+    var prev = carousel.querySelector('.carousel-btn.prev');
+    var next = carousel.querySelector('.carousel-btn.next');
+    var thumbs = Array.from(carousel.querySelectorAll('.carousel-thumbs .thumb'));
+    var index = slides.findIndex(s=>s.classList.contains('active')) || 0;
+
+    // lazy load current + neighbors
+    function loadImage(i){
+        var s = slides[i];
+        if (!s) return;
+        var img = s.querySelector('.carousel-image');
+        if (img && img.dataset && img.dataset.src && !img.src){ img.src = img.dataset.src; }
+    }
+
+    function goTo(i){
+        if (i < 0) i = slides.length -1;
+        if (i >= slides.length) i = 0;
+        index = i;
+        var offset = -i * 100;
+        track.style.transform = 'translateX('+offset+'%)';
+        slides.forEach((s,si)=> s.classList.toggle('active', si===i));
+        thumbs.forEach((t,ti)=> t.classList.toggle('active', ti===i));
+        // lazy load neighbors
+        loadImage(i); loadImage(i-1); loadImage(i+1);
+    }
+
+    prev && prev.addEventListener('click', function(){ goTo(index-1); });
+    next && next.addEventListener('click', function(){ goTo(index+1); });
+
+    thumbs.forEach(function(t){ t.addEventListener('click', function(){ var i = parseInt(t.dataset.index,10)||0; goTo(i); }); });
+
+    // keyboard
+    document.addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft') goTo(index-1); if (e.key==='ArrowRight') goTo(index+1); });
+
+    // touch swipe
+    var startX=0, deltaX=0;
+    track.addEventListener('touchstart', function(e){ startX = e.touches[0].clientX; }, {passive:true});
+    track.addEventListener('touchmove', function(e){ deltaX = e.touches[0].clientX - startX; }, {passive:true});
+    track.addEventListener('touchend', function(e){ if (Math.abs(deltaX) > 50){ if (deltaX > 0) goTo(index-1); else goTo(index+1); } startX=0; deltaX=0; }, {passive:true});
+
+    // initial lazy load
+    goTo(index);
+})();
+</script>
+{% endblock %}
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="container position-relative py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Room Detail Card -->
+                <div class="room-card premium-card" data-aos="fade-up">
+                    <!-- Room Image Carousel -->
+                    <div class="room-image-wrapper">
+                        {% if images and images|length > 0 %}
+                        <div class="carousel" id="roomCarousel" data-count="{{ images|length }}">
+                            <div class="carousel-track">
+                                {% for img in images %}
+                                <div class="carousel-slide{% if forloop.first %} active{% endif %}">
+                                    <img data-src="{{ img.image.url }}" alt="รูปห้อง {{ room.number }} - {{ forloop.counter }}" class="carousel-image">
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <button class="carousel-btn prev" aria-label="Previous image">❮</button>
+                            <button class="carousel-btn next" aria-label="Next image">❯</button>
+
+                            <div class="carousel-thumbs">
+                                {% for img in images %}
+                                <button class="thumb{% if forloop.first %} active{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="เลือกภาพ {{ forloop.counter }}">
+                                    <img src="{{ img.image.url }}" alt="thumb {{ forloop.counter }}">
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% elif room.image %}
+                            <img src="{{ room.image.url }}" alt="รูปห้อง {{ room.number }}" class="room-image">
+                        {% else %}
+                            <div class="room-image-placeholder">
+                                <i class="fas fa-home"></i>
+                                <span>ไม่มีรูปภาพ</span>
+                            </div>
+                        {% endif %}
+
+                        <div class="room-status-badge">
+                            <i class="fas fa-check-circle"></i>
+                            <span>ว่าง</span>
+                        </div>
+                    </div>
+
+                    <!-- Room Info -->
+                    <div class="room-info-section">
+                        <div class="room-header">
+                            <div class="room-number-badge">
+                                <i class="fas fa-door-open"></i>
+                                <span>ห้อง {{ room.number }}</span>
+                            </div>
+                            <div class="room-price">
+                                <span class="price-label">ราคา</span>
+                                <span class="price-value">฿{{ room.price|floatformat:0 }}</span>
+                                <span class="price-unit">/เดือน</span>
+                            </div>
+                        </div>
+
+                        <!-- Room Details -->
+                        <div class="room-details-grid">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-ruler-combined"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <span class="detail-label">ขนาดห้อง</span>
+                                    <span class="detail-value">{{ room.size }} ตร.ม.</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-bed"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <span class="detail-label">ประเภท</span>
+                                    <span class="detail-value">ห้องพัก</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-wifi"></i>
+                                </div>
+                                <div class="detail-content">
+                                    <span class="detail-label">สิ่งอำนวยความสะดวก</span>
+                                    <span class="detail-value">ครบครัน</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="room-description">
+                            <h5 class="description-title">
+                                <i class="fas fa-info-circle"></i>
+                                รายละเอียด
+                            </h5>
+                            <p class="description-text">{{ room.details }}</p>
+                        </div>
+
+                        <!-- Features List -->
+                        <div class="features-section">
+                            <h5 class="features-title">
+                                <i class="fas fa-star"></i>
+                                สิ่งอำนวยความสะดวก
+                            </h5>
+                            <div class="features-grid">
+                                <div class="feature-item">
+                                    <i class="fas fa-snowflake"></i>
+                                    <span>เครื่องปรับอากาศ</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-wifi"></i>
+                                    <span>Wi-Fi ความเร็วสูง</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-water"></i>
+                                    <span>น้ำประปา</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-bolt"></i>
+                                    <span>ไฟฟ้า</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-parking"></i>
+                                    <span>ที่จอดรถ</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-shield-alt"></i>
+                                    <span>รักษาความปลอดภัย</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Action Bar -->
+    <div class="fixed-action-bar">
+        <div class="action-bar-content">
+            <div class="action-info">
+                <span class="action-room">ห้อง {{ room.number }}</span>
+                <span class="action-price">฿{{ room.price|floatformat:0 }}/เดือน</span>
+            </div>
+            <div class="action-buttons">
+                <a href="{% url 'book_room' room.id %}" class="action-btn btn-book">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>จองตอนนี้</span>
+                <a href="{% url 'room_list' %}" class="action-btn btn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>กลับ</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    --warning-gradient: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+    --info-gradient: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+}
+
+/* Container */
+.room-detail-container {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 120px;
+}
+
+/* Animated Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: floatOrb 20s ease-in-out infinite;
+}
+
+.orb-1 {
+    width: 500px;
+    height: 500px;
+    background: var(--primary-gradient);
+    top: -200px;
+    left: -200px;
+}
+
+.orb-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--success-gradient);
+    bottom: -150px;
+    right: -150px;
+    animation-delay: 7s;
+}
+
+.orb-3 {
+    width: 350px;
+    height: 350px;
+    background: var(--info-gradient);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: 14s;
+}
+
+@keyframes floatOrb {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(100px, -100px) scale(1.1); }
+    66% { transform: translate(-100px, 100px) scale(0.9); }
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.4s ease;
+    animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+}
+
+/* Room Image */
+.room-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+}
+
+.room-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.room-card:hover .room-image {
+    transform: scale(1.05);
+}
+
+.room-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    color: #718096;
+}
+
+.room-image-placeholder i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #cbd5e0;
+}
+
+.room-status-badge {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--success-gradient);
+    color: white;
+    border-radius: 50px;
+    font-weight: 600;
+    box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Room Info Section */
+.room-info-section {
+    padding: 2.5rem;
+}
+
+.room-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.room-number-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--primary-gradient);
+    color: white;
+    border-radius: 50px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.room-price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.price-label {
+    font-size: 0.875rem;
+    color: #718096;
+    margin-bottom: 0.25rem;
+}
+
+.price-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: var(--success-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+}
+
+.price-unit {
+    font-size: 0.875rem;
+    color: #718096;
+    margin-top: 0.25rem;
+}
+
+/* Room Details Grid */
+.room-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 18px;
+    transition: all 0.3s ease;
+}
+
+.detail-item:hover {
+    background: white;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.detail-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--primary-gradient);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.detail-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-label {
+    font-size: 0.875rem;
+    color: #718096;
+    margin-bottom: 0.25rem;
+}
+
+.detail-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+/* Description */
+.room-description {
+    padding: 1.5rem;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 20px;
+    border-left: 4px solid #667eea;
+    margin-bottom: 2rem;
+}
+
+.description-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 1rem;
+}
+
+.description-title i {
+    color: #667eea;
+}
+
+.description-text {
+    color: #4a5568;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* Features */
+.features-section {
+    padding: 1.5rem;
+    background: rgba(248, 250, 252, 0.6);
+    border-radius: 20px;
+}
+
+.features-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 1.5rem;
+}
+
+.features-title i {
+    color: #ed8936;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.feature-item:hover {
+    border-color: rgba(102, 126, 234, 0.3);
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.feature-item i {
+    font-size: 1.5rem;
+    color: #667eea;
+}
+
+.feature-item span {
+    font-weight: 600;
+    color: #4a5568;
+}
+
+/* Fixed Action Bar */
+.fixed-action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(102, 126, 234, 0.2);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.1);
+    z-index: 9999;
+    pointer-events: auto;
+    padding: 1.5rem 0;
+}
+
+.action-bar-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+}
+
+.action-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.action-room {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.action-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: var(--success-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.75rem;
+    border-radius: 50px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    z-index: 10000;
+    pointer-events: auto !important;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+    pointer-events: none;
+}
+
+.action-btn:hover::before {
+    transform: translateX(100%);
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+}
+
+.btn-book {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-book:hover {
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-move-out {
+    background: var(--warning-gradient);
+    color: white;
+    box-shadow: 0 8px 25px rgba(237, 137, 54, 0.4);
+}
+
+.btn-move-out:hover {
+    box-shadow: 0 12px 35px rgba(237, 137, 54, 0.5);
+    color: white;
+}
+
+.btn-back {
+    background: rgba(108, 117, 125, 0.1);
+    color: #495057;
+    border: 2px solid rgba(108, 117, 125, 0.2);
+}
+
+.btn-back:hover {
+    background: rgba(108, 117, 125, 0.2);
+    box-shadow: 0 8px 25px rgba(108, 117, 125, 0.2);
+    color: #495057;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .room-image-wrapper {
+        height: 300px;
+    }
+
+    .room-info-section {
+        padding: 1.5rem;
+    }
+
+    .room-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .room-price {
+        align-items: flex-start;
+    }
+
+    .price-value {
+        font-size: 2rem;
+    }
+
+    .room-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-bar-content {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 0 1rem;
+    }
+
+    .action-info {
+        width: 100%;
+        text-align: center;
+    }
+
+    .action-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .action-btn {
+        flex: 1;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .action-btn span {
+        display: none;
+    }
+
+    .action-btn i {
+        margin: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .room-number-badge {
+        font-size: 1.25rem;
+        padding: 0.5rem 1rem;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+
+    .action-btn span {
+        display: inline;
+    }
+}
+</style>
+{% endblock %}

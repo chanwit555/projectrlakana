@@ -1,0 +1,7 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.repair_list, name='repair_list'),
+    path('create/', views.create_repair, name='create_repair'),
+]

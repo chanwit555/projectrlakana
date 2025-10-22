@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header Section -->
+    <div class="text-center text-white mb-5" data-aos="fade-down">
+        <h2 class="display-4 mb-3">
+            <i class="fas fa-bookmark me-3"></i>การจองของฉัน
+        </h2>
+        <p class="lead">รายการจองห้องพักทั้งหมดของคุณ</p>
+    </div>
+
+    <!-- Bookings List -->
+    <div class="row">
+        <div class="col-lg-12">
+            {% if bookings %}
+                {% for booking in bookings %}
+                    <div class="card mb-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:'1' }}00">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Room Info -->
+                                <div class="col-md-4">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-door-open me-2"></i>ห้อง {{ booking.room.number }}
+                                    </h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-calendar-alt me-2"></i>
+                                        จองเมื่อ: {{ booking.created_at|date:"d/m/Y H:i" }}
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="fas fa-money-bill-wave me-2"></i>
+                                        ราคา: {{ booking.amount|floatformat:2 }} บาท
+                                    </p>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="col-md-4 text-center">
+                                    {% if booking.is_confirmed %}
+                                        <span class="badge bg-success status-badge">
+                                            <i class="fas fa-check-circle me-1"></i>อนุมัติแล้ว
+                                        </span>
+                                    {% elif booking.is_paid and not booking.owner_approved %}
+                                        <span class="badge bg-warning status-badge">
+                                            <i class="fas fa-clock me-1"></i>รอการอนุมัติ
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-info status-badge">
+                                            <i class="fas fa-money-bill me-1"></i>รอชำระเงิน
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="col-md-4 text-end">
+                                    <a href="{% url 'room_detail' booking.room.id %}" class="btn btn-info">
+                                        <i class="fas fa-info-circle me-2"></i>ดูรายละเอียด
+                                    </a>
+                                    {% if not booking.is_paid %}
+                                        <a href="{% url 'waiting_for_payment' booking.id %}" 
+                                           class="btn btn-primary ms-2">
+                                            <i class="fas fa-money-bill-wave me-2"></i>ชำระเงิน
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <!-- No Bookings -->
+                <div class="card" data-aos="fade-up">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                        <h3 class="text-muted">ยังไม่มีการจองห้องพัก</h3>
+                        <p class="text-muted mb-4">คุณยังไม่มีประวัติการจองห้องพัก</p>
+                        <a href="{% url 'room_list' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search me-2"></i>ค้นหาห้องพัก
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.status-badge {
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+}
+
+.status-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.card {
+    border: none;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn:active::after {
+    width: 300px;
+    height: 300px;
+    opacity: 0;
+}
+
+/* Status colors with gradients */
+.badge.bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+}
+
+.badge.bg-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%) !important;
+}
+
+.badge.bg-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #0dcaf0 100%) !important;
+}
+
+/* Icon animations */
+.fas {
+    transition: transform 0.3s ease;
+}
+
+.card:hover .fas {
+    transform: scale(1.2);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.1);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+</style>
+{% endblock %}

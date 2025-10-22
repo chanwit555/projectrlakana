@@ -1,0 +1,788 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}ขอแจ้งย้ายออก - ระบบจองห้องพัก{% endblock %}
+
+{% block content %}
+<div class="move-out-container">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="container position-relative py-5">
+        <!-- Progress Steps -->
+        <div class="progress-steps-wrapper mb-5" data-aos="fade-down">
+            <div class="progress-line">
+                <div class="progress-line-fill" style="width: {% if booking.owner_approved %}100{% elif booking.is_paid %}50{% else %}0{% endif %}%;"></div>
+            </div>
+            <div class="steps-container">
+                <div class="step-item active">
+                    <div class="step-circle completed">
+                        <div class="step-icon"><i class="fas fa-home"></i></div>
+                        <div class="step-pulse"></div>
+                    </div>
+                    <div class="step-label">
+                        <span class="step-title">จองห้อง</span>
+                        <span class="step-time">{{ booking.created_at|date:"d/m/Y H:i" }}</span>
+                    </div>
+                </div>
+                <div class="step-item {% if booking.is_paid %}active{% endif %}">
+                    <div class="step-circle {% if booking.is_paid %}completed{% endif %}">
+                        <div class="step-icon"><i class="fas {% if booking.is_paid %}fa-check{% else %}fa-dollar-sign{% endif %}"></i></div>
+                        {% if booking.is_paid %}<div class="step-pulse"></div>{% endif %}
+                    </div>
+                    <div class="step-label">
+                        <span class="step-title">ชำระเงิน</span>
+                        <span class="step-time">{% if booking.is_paid %}{{ booking.paid_at|date:"d/m/Y H:i" }}{% else %}รอดำเนินการ{% endif %}</span>
+                    </div>
+                </div>
+                <div class="step-item {% if booking.owner_approved %}active{% endif %}">
+                    <div class="step-circle {% if booking.owner_approved %}completed{% endif %}">
+                        <div class="step-icon"><i class="fas {% if booking.owner_approved %}fa-check{% else %}fa-clock{% endif %}"></i></div>
+                        {% if booking.owner_approved %}<div class="step-pulse"></div>{% endif %}
+                    </div>
+                    <div class="step-label">
+                        <span class="step-title">อนุมัติ</span>
+                        <span class="step-time">{% if booking.owner_approved %}เสร็จสิ้น{% else %}รอการอนุมัติ{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Header Section -->
+        <div class="header-section text-center mb-5" data-aos="fade-down">
+            <div class="floating-icon-wrapper">
+                <div class="icon-ring ring-1"></div>
+                <div class="icon-ring ring-2"></div>
+                <div class="icon-center">
+                    <i class="fas fa-door-open"></i>
+                </div>
+            </div>
+            <h1 class="display-3 fw-bold mb-3 shine-text">ขอแจ้งย้ายออก</h1>
+            <p class="lead-text mx-auto">กรุณากรอกข้อมูลเพื่อแจ้งความประสงค์ย้ายออกจากหอพัก</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Room Info Card -->
+                <div class="room-info-card premium-card mb-4" data-aos="fade-up">
+                    <div class="room-badge">
+                        <i class="fas fa-home"></i>
+                        <span>ห้องของคุณ</span>
+                    </div>
+                    <div class="room-number-display">
+                        <span class="room-label">หมายเลขห้อง</span>
+                        <span class="room-number">{{ room.number }}</span>
+                    </div>
+                    <div class="tenant-notice">
+                        <i class="fas fa-user-check"></i>
+                        <span>เฉพาะผู้เช่าสามารถส่งคำขอได้</span>
+                    </div>
+                </div>
+
+                <!-- Move Out Form Card -->
+                <div class="form-card premium-card mb-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header-section">
+                        <div class="header-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div class="header-content">
+                            <h4 class="header-title">รายละเอียดการย้ายออก</h4>
+                            <p class="header-subtitle">กรุณากรอกข้อมูลให้ครบถ้วน</p>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Date Selection -->
+                        <div class="form-group-custom mb-4">
+                            <label class="form-label-custom">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>วันที่ต้องการย้ายออก</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="date-input-wrapper">
+                                {{ form.requested_date }}
+                            </div>
+                            {% for e in form.requested_date.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ e }}
+                            </div>
+                            {% endfor %}
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle"></i>
+                                กรุณาแจ้งล่วงหน้าอย่างน้อย 1 เดือนเพื่อรับเงินประกันคืน
+                            </div>
+                        </div>
+
+                        <!-- Cleaning Service Option -->
+                        <div class="form-group-custom mb-4">
+                            <label class="form-label-custom">
+                                <i class="fas fa-broom"></i>
+                                <span>บริการทำความสะอาด</span>
+                            </label>
+                            <div class="service-option-card">
+                                <div class="service-icon">
+                                    <i class="fas fa-spray-can"></i>
+                                </div>
+                                <div class="service-content">
+                                    <div class="service-header">
+                                        <h6 class="service-title">บริการทำความสะอาดห้อง</h6>
+                                        <span class="service-price">฿500</span>
+                                    </div>
+                                    <p class="service-description">เจ้าหน้าที่จะทำความสะอาดห้องให้ก่อนส่งมอบ</p>
+                                </div>
+                                <div class="service-toggle">
+                                    {{ form.clean_or_pay }}
+                                    <label for="{{ form.clean_or_pay.id_for_label }}" class="toggle-label">
+                                        <span class="toggle-switch"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Important Notes -->
+                        <div class="notes-section">
+                            <div class="notes-header">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>ข้อควรทราบ</span>
+                            </div>
+                            <ul class="notes-list">
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>ต้องแจ้งล่วงหน้า 1 เดือนเพื่อรับเงินประกันคืนเต็มจำนวน</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>ต้องคืนเครื่องนอนที่ยืมไปภายใน 2 วัน</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>ห้องต้องอยู่ในสภาพเรียบร้อย ไม่มีความเสียหาย</span>
+                                </li>
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>หากเลือกบริการทำความสะอาด จะมีค่าใช้จ่าย 500 บาท</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <a href="{% url 'room_detail' room.id %}" class="action-btn btn-cancel">
+                                <i class="fas fa-times"></i>
+                                <span>ยกเลิก</span>
+                            </a>
+                            <button type="submit" class="action-btn btn-submit">
+                                <i class="fas fa-paper-plane"></i>
+                                <span>ส่งคำขอย้ายออก</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Additional Info Card -->
+                <div class="info-card premium-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-icon-wrapper warning">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6 class="info-title">แจ้งล่วงหน้า</h6>
+                                <p class="info-text">แจ้งอย่างน้อย 1 เดือนก่อนวันย้ายออก</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon-wrapper success">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6 class="info-title">เงินประกัน</h6>
+                                <p class="info-text">รับคืนเต็มจำนวนหากปฏิบัติตามกฎ</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon-wrapper info">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <div class="info-content">
+                                <h6 class="info-title">ติดต่อสอบถาม</h6>
+                                <p class="info-text">โทร 1900-1188 สำหรับข้อมูลเพิ่มเติม</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    --warning-gradient: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+    --info-gradient: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+    --danger-gradient: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+}
+
+/* Container */
+.move-out-container {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: floatOrb 20s ease-in-out infinite;
+}
+
+.orb-1 {
+    width: 500px;
+    height: 500px;
+    background: var(--primary-gradient);
+    top: -200px;
+    left: -200px;
+}
+
+.orb-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--danger-gradient);
+    bottom: -150px;
+    right: -150px;
+    animation-delay: 7s;
+}
+
+.orb-3 {
+    width: 350px;
+    height: 350px;
+    background: var(--success-gradient);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: 14s;
+}
+
+@keyframes floatOrb {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(100px, -100px) scale(1.1); }
+    66% { transform: translate(-100px, 100px) scale(0.9); }
+}
+
+/* Header Section */
+.header-section {
+    margin-bottom: 4rem;
+    animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.floating-icon-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 2rem;
+}
+
+.icon-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    animation: rotate 15s linear infinite;
+}
+
+.ring-1 {
+    width: 140px;
+    height: 140px;
+    top: 0;
+    left: 0;
+}
+
+.ring-2 {
+    width: 100px;
+    height: 100px;
+    top: 20px;
+    left: 20px;
+    animation-direction: reverse;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.icon-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    background: var(--danger-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 15px 50px rgba(245, 101, 101, 0.6);
+    animation: pulseIcon 2s ease-in-out infinite;
+}
+
+@keyframes pulseIcon {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.icon-center i {
+    font-size: 2rem;
+    color: white;
+}
+
+.shine-text {
+    background: linear-gradient(90deg, #fff 0%, #f56565 50%, #fff 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shineText 3s linear infinite;
+}
+
+@keyframes shineText {
+    to { background-position: 200% center; }
+}
+
+.lead-text {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.25rem;
+    max-width: 600px;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 1;
+    animation: fadeInUp 0.6s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+}
+
+/* Room Info Card */
+.room-info-card {
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.room-info-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--danger-gradient);
+}
+
+.room-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.5rem;
+    background: var(--primary-gradient);
+    color: white;
+    border-radius: 50px;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.room-number-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.room-label {
+    color: #718096;
+    font-size: 1rem;
+}
+
+.room-number {
+    font-size: 3rem;
+    font-weight: 700;
+    background: var(--danger-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.tenant-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: rgba(72, 187, 120, 0.1);
+    border: 2px solid rgba(72, 187, 120, 0.3);
+    border-radius: 50px;
+    color: #38a169;
+    font-weight: 600;
+}
+
+/* Card Header Section */
+.card-header-section {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+}
+
+.header-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--primary-gradient);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    animation: floatingAnimation 3s ease-in-out infinite;
+}
+
+@keyframes floatingAnimation {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.header-content {
+    flex: 1;
+}
+
+.header-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.25rem;
+}
+
+.header-subtitle {
+    color: #718096;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+/* Form Groups */
+.form-group-custom {
+    position: relative;
+}
+
+.form-label-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.form-label-custom i {
+    color: #667eea;
+}
+
+.required {
+    color: #f56565;
+    margin-left: 0.25rem;
+}
+
+.date-input-wrapper {
+    position: relative;
+}
+
+.date-input-wrapper input[type="date"],
+.date-input-wrapper input[type="text"] {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 15px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+    color: #2d3748;
+}
+
+.date-input-wrapper input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.form-hint {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: #718096;
+    font-size: 0.875rem;
+}
+
+.form-hint i {
+    color: #4299e1;
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: #f56565;
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+    background: rgba(245, 101, 101, 0.1);
+    border-radius: 10px;
+    border-left: 3px solid #f56565;
+}
+
+/* Service Option Card */
+.service-option-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: rgba(248, 250, 252, 0.8);
+    border: 2px solid rgba(102, 126, 234, 0.15);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.service-option-card:hover {
+    background: white;
+    border-color: rgba(102, 126, 234, 0.3);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.service-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--success-gradient);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.service-content {
+    flex: 1;
+}
+
+.service-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.service-title {
+    font-weight: 700;
+    color: #2d3748;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.service-price {
+    font-weight: 700;
+    color: #48bb78;
+    font-size: 1.25rem;
+}
+
+.service-description {
+    color: #718096;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* Toggle Switch */
+.service-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.service-toggle input[type="checkbox"] {
+    display: none;
+}
+
+.toggle-label {
+    width: 60px;
+    height: 32px;
+    background: #cbd5e0;
+    border-radius: 50px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.toggle-switch {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    background: white;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.service-toggle input[type="checkbox"]:checked + .toggle-label {
+    background: var(--success-gradient);
+}
+
+.service-toggle input[type="checkbox"]:checked + .toggle-label .toggle-switch {
+    left: 31px;
+}
+
+/* Notes Section */
+.notes-section {
+    padding: 1.5rem;
+    background: rgba(237, 137, 54, 0.05);
+    border: 2px solid rgba(237, 137, 54, 0.2);
+    border-radius: 20px;
+    margin-bottom: 2rem;
+}
+
+.notes-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    color: #dd6b20;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.notes-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.notes-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    color: #4a5568;
+}
+
+.notes-list li i {
+    color: #48bb78;
+    font-size: 1.1rem;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    z-index: 3;
+    pointer-events: auto !important;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+    pointer-events: none;
+}
+
+.action-btn:hover::before {
+    transform: translateX(100%);
+}
+
+.action-btn:hover {
+    transform: translateY(-3px);
+}
+
+.btn-cancel {
+    background: rgba(229, 101, 101, 0.1);
+    color: #e53e3e;
+    border: 2px solid rgba(229, 101, 101, 0.3);
+}
+
+{% endblock %}

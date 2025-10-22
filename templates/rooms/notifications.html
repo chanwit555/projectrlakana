@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}การแจ้งเตือน{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🔔 การแจ้งเตือนของฉัน</h1>
+    <p>กล่องข้อความสำหรับผู้ใช้</p>
+</div>
+
+{% if user.is_owner %}
+<div class="mb-3">
+    <a href="{% url 'owner_email_edit' %}" class="btn btn-outline-info">แก้ไขอีเมลเจ้าของหอพัก</a>
+</div>
+{% endif %}
+
+{% if notifications %}
+<form method="post" action="{% url 'notifications_delete_selected' %}" id="bulk-delete-form">
+    {% csrf_token %}
+    <div class="mb-3 d-flex justify-content-between align-items-center">
+        <div>
+            <input type="checkbox" id="select-all-notifs"> <label for="select-all-notifs">เลือกทั้งหมด</label>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-danger" id="delete-selected-btn">ลบที่เลือก</button>
+        </div>
+    </div>
+    <ul class="list-group">
+    {% for n in notifications %}
+    <li class="list-group-item d-flex justify-content-between align-items-center {% if not n.is_read %}list-group-item-warning{% endif %}">
+        <div class="d-flex align-items-start gap-3">
+            <input type="checkbox" name="selected" value="{{ n.id }}" class="notif-checkbox mt-1">
+            <div>
+                <strong>{{ n.title }}</strong>
+                <div class="small text-muted">{{ n.created_at|date:"d/m/Y H:i" }}</div>
+                <div>{{ n.message }}</div>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'notification_mark_read' n.id %}" class="btn btn-sm btn-primary">เปิด / ทำเครื่องหมายว่าอ่าน</a>
+        </div>
+    </li>
+    {% endfor %}
+    </ul>
+</form>
+{% else %}
+<p>คุณยังไม่มีการแจ้งเตือน</p>
+{% endif %}
+
+<script>
+document.getElementById('select-all-notifs')?.addEventListener('change', function(e){
+    const checked = e.target.checked;
+    document.querySelectorAll('.notif-checkbox').forEach(cb => cb.checked = checked);
+});
+
+document.getElementById('bulk-delete-form')?.addEventListener('submit', function(e){
+    if(!confirm('แน่ใจว่าจะลบการแจ้งเตือนที่เลือก? การกระทำนี้ไม่สามารถย้อนกลับได้')){
+        e.preventDefault();
+    }
+});
+</script>
+
+{% endblock %}

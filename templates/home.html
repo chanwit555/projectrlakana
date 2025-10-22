@@ -1,0 +1,740 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="rules-container">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="container position-relative">
+        <!-- Header Section -->
+        <div class="header-section text-center mb-6" data-aos="fade-down">
+            <div class="floating-icon-wrapper">
+                <div class="icon-ring ring-1"></div>
+                <div class="icon-ring ring-2"></div>
+                <div class="icon-ring ring-3"></div>
+                <div class="icon-center">
+                    <i class="fas fa-gavel"></i>
+                </div>
+            </div>
+            <h1 class="display-3 fw-bold mb-4 shine-text">กฎระเบียบของหอพักลักขณา</h1>
+            <p class="lead-text mx-auto">
+                โปรดอ่านและปฏิบัติตามกฎระเบียบเพื่อการอยู่อาศัยที่ราบรื่นและปลอดภัย
+            </p>
+            <div class="decorative-line">
+                <span class="line-dot"></span>
+            </div>
+        </div>
+
+        <!-- Rules Grid -->
+        <div class="rules-grid">
+            <!-- Card 1: Lost Items -->
+            <div class="rule-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-header-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3 class="card-title">ข้อมูลเกี่ยวกับของสูญหาย</h3>
+                <div class="card-content">
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-exclamation-circle"></i></div>
+                        <p>ในกรณีที่มีของสูญหาย โปรดแจ้งเจ้าหน้าที่ทันที</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-ban"></i></div>
+                        <p>ห้ามยืมสิ่งของจากหอพักโดยไม่ได้รับอนุญาต</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Move-Out Rules -->
+            <div class="rule-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header-icon">
+                    <i class="fas fa-door-open"></i>
+                </div>
+                <h3 class="card-title">กฎการย้ายออก</h3>
+                <div class="card-content">
+                    <div class="rule-item highlight">
+                        <div class="rule-icon"><i class="fas fa-calendar-alt"></i></div>
+                        <p>ผู้ที่ประสงค์จะออกหอต้องแจ้งล่วงหน้า 1 เดือน</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-bed"></i></div>
+                        <p>ต้องคืนเครื่องนอนที่ยืมไปภายใน 2 วัน</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-check-circle"></i></div>
+                        <p>ปฏิบัติตามกฎทุกประการเพื่อรับประกันคืนเต็มจำนวน</p>
+                    </div>
+                    <div class="rule-item warning">
+                        <div class="rule-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <p>ผิดกฎแม้แต่เล็กน้อย อาจถูกตักเตือน</p>
+                    </div>
+                    <div class="rule-item danger">
+                        <div class="rule-icon"><i class="fas fa-times-circle"></i></div>
+                        <p>ละเมิดกฎรุนแรง ลดค่าห้องเดือนละ 1,000 บาท</p>
+                    </div>
+                    <div class="rule-item danger">
+                        <div class="rule-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        <p>ย้ายที่พักโดยไม่แจ้งล่วงหน้า ถูกปรับ 50% ของค่าเช่าเดิม และไม่คืนประกัน</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Additional Rules -->
+            <div class="rule-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="card-header-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <h3 class="card-title">กฎและค่าปรับเพิ่มเติม</h3>
+                <div class="card-content">
+                    <div class="rule-item highlight">
+                        <div class="rule-icon"><i class="fas fa-bell"></i></div>
+                        <p>ต้องแจ้งย้ายออก 1 เดือนล่วงหน้าเพื่อรับเงินประกันคืน</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-tools"></i></div>
+                        <p>หากห้องถูกใช้เลี้ยงปลาทองหรือของใช้ถูกขาย ต้องเสียค่าซ่อมแซม</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-calendar-times"></i></div>
+                        <p>ช่วงปิดเทอมใหญ่และไม่ได้เข้าพัก เก็บค่าเช่าเดือนละ 1,000 บาท</p>
+                    </div>
+                    <div class="rule-item danger">
+                        <div class="rule-icon"><i class="fas fa-smoking-ban"></i></div>
+                        <p>ห้ามนำบุหรี่, ยาเสพติด, หรือเครื่องดื่มแอลกอฮอล์เข้ามา หากพบต้องออกหอและจ่ายค่าปรับ</p>
+                    </div>
+                    <div class="rule-item warning">
+                        <div class="rule-icon"><i class="fas fa-utensils"></i></div>
+                        <p>ห้ามทำอาหารทุกชนิด ฝ่าฝืนปรับ 50 บาท</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: General Rules -->
+            <div class="rule-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="card-header-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3 class="card-title">กฎของหอพัก</h3>
+                <div class="card-content">
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-volume-mute"></i></div>
+                        <p>ห้ามส่งเสียงดังหรือรบกวนผู้อื่น</p>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fas fa-dice"></i></div>
+                        <p>ห้ามเล่นการพนันในหอพัก</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5: Utilities & Fees -->
+            <div class="rule-card featured" data-aos="fade-up" data-aos-delay="500">
+                <div class="card-header-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <h3 class="card-title">ค่าบริการและค่าปรับ</h3>
+                <div class="card-content">
+                    <div class="price-item">
+                        <div class="price-icon water">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="price-details">
+                            <h5>ค่าน้ำ</h5>
+                            <p>100 บาท สำหรับ 3 หน่วย<br>เกินหน่วยละ 35 บาท</p>
+                        </div>
+                    </div>
+                    <div class="price-item">
+                        <div class="price-icon electric">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="price-details">
+                            <h5>ค่าไฟ</h5>
+                            <p>หน่วยละ 8 บาท<br>เกินหน่วยละ 7 บาท</p>
+                        </div>
+                    </div>
+                    <div class="price-item">
+                        <div class="price-icon deposit">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="price-details">
+                            <h5>ค่าประกัน</h5>
+                            <p>2,000 บาท<br>อยู่ครบ 2 เทอมได้คืน</p>
+                        </div>
+                    </div>
+                    <div class="price-item">
+                        <div class="price-icon cleaning">
+                            <i class="fas fa-broom"></i>
+                        </div>
+                        <div class="price-details">
+                            <h5>ค่าทำความสะอาด</h5>
+                            <p>500 บาท<br>เมื่อย้ายออก</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: Contact -->
+            <div class="rule-card contact-card" data-aos="fade-up" data-aos-delay="600">
+                <div class="card-header-icon">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <h3 class="card-title">ติดต่อเรา</h3>
+                <div class="card-content text-center">
+                    <div class="contact-info">
+                        <div class="phone-number">
+                            <i class="fas fa-phone"></i>
+                            <a href="tel:19001188">1900 1188</a>
+                        </div>
+                        <div class="logo-wrapper">
+                            <img src="{% static 'img/logo.png' %}" alt="หอพักลักขณา">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    --card-hover-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+}
+
+/* Container */
+.rules-container {
+    min-height: 100vh;
+    padding: 5rem 0;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated Background */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: float 20s ease-in-out infinite;
+}
+
+.orb-1 {
+    width: 500px;
+    height: 500px;
+    background: var(--primary-gradient);
+    top: -200px;
+    left: -200px;
+    animation-delay: 0s;
+}
+
+.orb-2 {
+    width: 400px;
+    height: 400px;
+    background: var(--secondary-gradient);
+    bottom: -150px;
+    right: -150px;
+    animation-delay: 7s;
+}
+
+.orb-3 {
+    width: 350px;
+    height: 350px;
+    background: var(--success-gradient);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: 14s;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(100px, -100px) scale(1.1); }
+    66% { transform: translate(-100px, 100px) scale(0.9); }
+}
+
+/* Header Section */
+.header-section {
+    margin-bottom: 5rem;
+}
+
+.floating-icon-wrapper {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 3rem;
+}
+
+.icon-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    animation: rotate 15s linear infinite;
+}
+
+.ring-1 {
+    width: 180px;
+    height: 180px;
+    top: 0;
+    left: 0;
+}
+
+.ring-2 {
+    width: 140px;
+    height: 140px;
+    top: 20px;
+    left: 20px;
+    animation-duration: 20s;
+    animation-direction: reverse;
+}
+
+.ring-3 {
+    width: 100px;
+    height: 100px;
+    top: 40px;
+    left: 40px;
+    animation-duration: 25s;
+}
+
+.icon-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    height: 100px;
+    background: var(--primary-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 20px 60px rgba(102, 126, 234, 0.6);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.icon-center i {
+    font-size: 3rem;
+    color: white;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.shine-text {
+    background: linear-gradient(90deg, #fff 0%, #667eea 50%, #fff 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shine 3s linear infinite;
+}
+
+@keyframes shine {
+    to { background-position: 200% center; }
+}
+
+.lead-text {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.25rem;
+    max-width: 600px;
+    line-height: 1.8;
+}
+
+.decorative-line {
+    width: 100px;
+    height: 4px;
+    background: var(--primary-gradient);
+    margin: 2rem auto 0;
+    border-radius: 2px;
+    position: relative;
+}
+
+.line-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+/* Rules Grid */
+.rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Rule Card */
+.rule-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 30px;
+    padding: 2.5rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+}
+
+.rule-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: var(--primary-gradient);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+}
+
+.rule-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--card-hover-shadow);
+}
+
+.rule-card:hover::before {
+    transform: scaleX(1);
+}
+
+.rule-card.featured {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+}
+
+.card-header-icon {
+    width: 70px;
+    height: 70px;
+    background: var(--primary-gradient);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.card-header-icon i {
+    font-size: 2rem;
+    color: white;
+}
+
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 1.5rem;
+}
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Rule Item */
+.rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.rule-item:hover {
+    background: white;
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.rule-icon {
+    min-width: 40px;
+    height: 40px;
+    background: var(--primary-gradient);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.1rem;
+}
+
+.rule-item p {
+    margin: 0;
+    color: #4a5568;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.rule-item.highlight {
+    background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+    border-color: rgba(79, 172, 254, 0.3);
+}
+
+.rule-item.highlight .rule-icon {
+    background: var(--success-gradient);
+}
+
+.rule-item.warning {
+    background: linear-gradient(135deg, rgba(255, 236, 210, 0.3) 0%, rgba(252, 182, 159, 0.3) 100%);
+    border-color: rgba(252, 182, 159, 0.4);
+}
+
+.rule-item.warning .rule-icon {
+    background: var(--warning-gradient);
+}
+
+.rule-item.danger {
+    background: linear-gradient(135deg, rgba(250, 112, 154, 0.1) 0%, rgba(254, 225, 64, 0.1) 100%);
+    border-color: rgba(250, 112, 154, 0.3);
+}
+
+.rule-item.danger .rule-icon {
+    background: var(--danger-gradient);
+}
+
+/* Price Items */
+.price-item {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.price-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.price-icon {
+    min-width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.price-icon.water {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.price-icon.electric {
+    background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+}
+
+.price-icon.deposit {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.price-icon.cleaning {
+    background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+}
+
+.price-details h5 {
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.price-details p {
+    margin: 0;
+    color: #718096;
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+/* Contact Card */
+.contact-card {
+    text-align: center;
+}
+
+.contact-info {
+    padding: 1rem;
+}
+
+.phone-number {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    background: var(--primary-gradient);
+    border-radius: 50px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+}
+
+.phone-number:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+}
+
+.phone-number i {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.phone-number a {
+    color: white;
+    text-decoration: none;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.logo-wrapper {
+    margin-top: 1.5rem;
+}
+
+.logo-wrapper img {
+    max-width: 180px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
+    transition: all 0.3s ease;
+}
+
+.logo-wrapper img:hover {
+    transform: scale(1.05);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .rules-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .rules-container {
+        padding: 3rem 0;
+    }
+
+    .header-section {
+        margin-bottom: 3rem;
+    }
+
+    .floating-icon-wrapper {
+        width: 140px;
+        height: 140px;
+    }
+
+    .icon-center {
+        width: 80px;
+        height: 80px;
+    }
+
+    .icon-center i {
+        font-size: 2rem;
+    }
+
+    .ring-1 {
+        width: 140px;
+        height: 140px;
+    }
+
+    .ring-2 {
+        width: 110px;
+        height: 110px;
+        top: 15px;
+        left: 15px;
+    }
+
+    .ring-3 {
+        width: 80px;
+        height: 80px;
+        top: 30px;
+        left: 30px;
+    }
+
+    .rules-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .rule-card {
+        padding: 2rem;
+    }
+
+    .lead-text {
+        font-size: 1.1rem;
+    }
+
+    .price-item {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .phone-number {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .rule-card {
+        padding: 1.5rem;
+    }
+
+    .card-header-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .card-header-icon i {
+        font-size: 1.5rem;
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+    }
+}
+
+.mb-6 {
+    margin-bottom: 4rem;
+}
+</style>
+{% endblock %}

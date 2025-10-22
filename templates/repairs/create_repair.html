@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}แจ้งซ่อม - ระบบจัดการหอพัก{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm p-4">
+        <h2 class="mb-3">แจ้งซ่อม</h2>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label">เลือกห้อง</label>
+            {{ form.room.errors }}
+            {{ form.room }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">วันที่ต้องการให้ซ่อม (ถ้ามี)</label>
+            {{ form.preferred_date.errors }}
+            {{ form.preferred_date }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">รายละเอียดปัญหา</label>
+            {{ form.description.errors }}
+            {{ form.description }}
+          </div>
+
+                    <!-- Contact info -->
+                    <div class="mb-3">
+                        <label class="form-label">ชื่อผู้ติดต่อ</label>
+                        {{ form.contact_name.errors }}
+                        {{ form.contact_name }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">เบอร์โทรศัพท์</label>
+                        {{ form.contact_phone.errors }}
+                        {{ form.contact_phone }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">อีเมล (ถ้ามี)</label>
+                        {{ form.contact_email.errors }}
+                        {{ form.contact_email }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">ความสำคัญ</label>
+                        {{ form.priority.errors }}
+                        {{ form.priority }}
+                    </div>
+
+          <div class="mb-3">
+            <label class="form-label">แนบรูป (ถ้ามี)</label>
+            <input type="file" name="images" accept="image/*" multiple class="form-control" />
+            <small class="form-text text-muted">แนบได้สูงสุด 10 รูป</small>
+          </div>
+
+          <div class="text-end">
+            <a href="{% url 'repair_list' %}" class="btn btn-secondary me-2">ยกเลิก</a>
+            <button type="submit" class="btn btn-primary" {% if rooms_count == 0 %}disabled{% endif %}>ส่งคำขอซ่อม</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+    display: inline-block;
+}
+
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+}
+
+.icon-circle i {
+    font-size: 2.5rem;
+    color: white;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    transition: all 0.4s ease;
+}
+
+.premium-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
+}
+
+/* Form Inputs */
+.premium-input {
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 16px;
+    padding: 16px 20px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.premium-input:focus {
+    background: rgba(102, 126, 234, 0.08);
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.premium-input::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+{% endblock %}
+}
+
+.priority-icon.medium {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    color: white;
+}
+
+.priority-icon.high {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    color: white;
+}
+
+.btn-check:checked + .priority-card .priority-icon {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+/* Gradient Button */
+.btn-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.btn-gradient:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    color: white;
+}
+
+.btn-outline-secondary {
+    border: 2px solid #e0e0e0;
+    border-radius: 16px;
+    padding: 14px 40px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    background: #f5f5f5;
+    border-color: #d0d0d0;
+    transform: translateY(-3px);
+}
+
+/* Tips List */
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.tip-item {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+
+.tip-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateX(5px);
+}
+
+.tip-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.tip-content p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Status Timeline */
+.status-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    position: relative;
+    padding-left: 30px;
+}
+
+.status-timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+}
+
+.status-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    position: relative;
+}
+
+.status-dot {
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    flex-shrink: 0;
+    position: absolute;
+    left: -29px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 25px rgba(102, 126, 234, 0.7);
+    }
+}
+
+.status-content p {
+    margin-bottom: 0;
+}
+
+/* Form Group Animation */
+.form-group-animated {
+    animation: slideInUp 0.5s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Character Count */
+.character-count {
+    opacity: 0.7;
+    font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .priority-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .icon-circle i {
+        font-size: 2rem;
+    }
+}
+</style>
+
+<script>
+// Character Counter
+document.querySelector('textarea[name="description"]').addEventListener('input', function() {
+    const maxLength = 500;
+    const currentLength = this.value.length;
+    const counter = this.closest('.form-group-animated').querySelector('.character-count small');
+    counter.textContent = `${currentLength} / ${maxLength} ตัวอักษร`;
+    
+    if (currentLength > maxLength * 0.9) {
+        counter.style.color = '#ff6b6b';
+    } else {
+        counter.style.color = '';
+    }
+});
+
+// File Upload Handler
+const uploadArea = document.getElementById('uploadArea');
+const photoInput = document.getElementById('photoInput');
+const previewContainer = document.getElementById('previewContainer');
+
+uploadArea.addEventListener('click', () => photoInput.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '#667eea';
+    uploadArea.style.background = 'rgba(102, 126, 234, 0.15)';
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.style.borderColor = '';
+    uploadArea.style.background = '';
+    photoInput.files = e.dataTransfer.files;
+    handleFiles(e.dataTransfer.files);
+});
+
+photoInput.addEventListener('change', (e) => {
+    handleFiles(e.target.files);
+});
+
+function handleFiles(files) {
+    previewContainer.innerHTML = '';
+    Array.from(files).slice(0, 5).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.style.width = '100%';
+            img.style.height = '100px';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '12px';
+            img.style.border = '3px solid #667eea';
+            previewContainer.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}แก้ไขอีเมลเจ้าของหอพัก{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>แก้ไขอีเมลเจ้าของหอพัก</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">บันทึกอีเมล</button>
+        <a href="{% url 'notifications' %}" class="btn btn-secondary">กลับ</a>
+    </form>
+</div>
+{% endblock %}

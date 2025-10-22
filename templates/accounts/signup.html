@@ -1,0 +1,751 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-6 mb-6">
+    <!-- Animated Background Elements -->
+    <div class="bg-elements">
+        <div class="floating-circle circle-1"></div>
+        <div class="floating-circle circle-2"></div>
+        <div class="floating-circle circle-3"></div>
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Header Section -->
+    <div class="text-center text-white mb-6 position-relative" data-aos="fade-down">
+        <div class="header-icon-wrapper mb-5">
+            <div class="icon-pulse-ring"></div>
+            <div class="icon-pulse-ring delay-1"></div>
+            <div class="icon-circle">
+                <i class="fas fa-user-plus"></i>
+            </div>
+        </div>
+        <h2 class="display-3 fw-bold mb-4 gradient-text animated-gradient">สมัครสมาชิก</h2>
+        <p class="lead fs-4 opacity-90 text-center mx-auto glow-text" style="max-width: 550px;">
+            ลงทะเบียนเพื่อเข้าร่วมระบบหอพักลักขณาอย่างปลอดภัย
+        </p>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="row justify-content-center" data-aos="fade-up">
+        <div class="col-lg-7 col-xl-6">
+            <div class="card premium-card p-5 shadow-premium">
+                <!-- Decorative Corner Elements -->
+                <div class="corner-decoration top-left"></div>
+                <div class="corner-decoration top-right"></div>
+                <div class="corner-decoration bottom-left"></div>
+                <div class="corner-decoration bottom-right"></div>
+
+                <!-- Messages -->
+                {% if messages %}
+                <div class="mb-4">
+                    <div class="alert alert-modern" role="alert">
+                        <div class="alert-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <ul class="mb-0">
+                            {% for m in messages %}
+                            <li class="message {{ m.tags }}">{{ m }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Guidelines -->
+                <div class="mb-5 guidelines-section">
+                    <div class="section-header mb-4">
+                        <div class="icon-badge">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <h5 class="fw-bold gradient-text-secondary mb-0">ข้อกำหนดการสมัคร</h5>
+                    </div>
+                    <div class="guidelines-list">
+                        <div class="guideline-item">
+                            <div class="check-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="guideline-content">
+                                <strong>ชื่อผู้ใช้:</strong> กรอกได้เฉพาะตัวอักษร, ตัวเลข และ @./+/-/_
+                            </div>
+                        </div>
+                        <div class="guideline-item">
+                            <div class="check-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="guideline-content">
+                                <strong>รหัสผ่าน:</strong> อย่างน้อย 8 ตัวอักษร ไม่เป็นเลขล้วน ไม่ซ้ำกับข้อมูลส่วนตัว และไม่เป็นรหัสยอดนิยม
+                            </div>
+                        </div>
+                        <div class="guideline-item">
+                            <div class="check-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="guideline-content">
+                                <strong>ยืนยันรหัสผ่าน:</strong> กรอกเหมือนกับรหัสผ่าน
+                            </div>
+                        </div>
+                        <div class="guideline-item">
+                            <div class="check-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="guideline-content">
+                                <strong>สมัครเป็นเจ้าของหอพัก:</strong> ติ๊กเพื่อสมัครเป็นเจ้าของหอ
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form method="post" novalidate class="premium-form">
+                    {% csrf_token %}
+                    <div class="form-group-wrapper">
+                        {{ form.as_p }}
+                    </div>
+                    <button type="submit" class="btn btn-gradient-premium btn-lg w-100 mt-5">
+                        <span class="btn-content">
+                            <i class="fas fa-user-plus me-2"></i>
+                            <span>สมัครสมาชิก</span>
+                        </span>
+                        <div class="btn-shine"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Background Elements */
+.bg-elements {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.floating-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    animation: float-random 20s infinite ease-in-out;
+}
+
+.circle-1 {
+    width: 300px;
+    height: 300px;
+    top: 10%;
+    left: 5%;
+    animation-delay: 0s;
+}
+
+.circle-2 {
+    width: 200px;
+    height: 200px;
+    top: 60%;
+    right: 10%;
+    animation-delay: 5s;
+}
+
+.circle-3 {
+    width: 150px;
+    height: 150px;
+    bottom: 15%;
+    left: 15%;
+    animation-delay: 10s;
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    animation: pulse-orb 8s infinite ease-in-out;
+}
+
+.orb-1 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, #667eea 0%, transparent 70%);
+    top: -200px;
+    right: -100px;
+}
+
+.orb-2 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, #764ba2 0%, transparent 70%);
+    bottom: -250px;
+    left: -150px;
+    animation-delay: 4s;
+}
+
+@keyframes float-random {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(30px, -30px) rotate(90deg); }
+    50% { transform: translate(-20px, 20px) rotate(180deg); }
+    75% { transform: translate(20px, 30px) rotate(270deg); }
+}
+
+@keyframes pulse-orb {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.2); opacity: 0.5; }
+}
+
+/* Header Animation */
+.header-icon-wrapper {
+    position: relative;
+    display: inline-block;
+    z-index: 1;
+}
+
+.icon-pulse-ring {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border: 3px solid rgba(102, 126, 234, 0.6);
+    border-radius: 50%;
+    top: 0;
+    left: 0;
+    animation: pulse-ring 2s ease-out infinite;
+}
+
+.icon-pulse-ring.delay-1 {
+    animation-delay: 1s;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+.icon-circle {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: float-bounce 3s ease-in-out infinite;
+    box-shadow: 
+        0 15px 50px rgba(102, 126, 234, 0.6),
+        0 0 80px rgba(118, 75, 162, 0.4),
+        inset 0 -10px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.icon-circle::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shine 3s infinite;
+}
+
+@keyframes shine {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.icon-circle i {
+    font-size: 3.5rem;
+    color: white;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    z-index: 1;
+}
+
+@keyframes float-bounce {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-25px) scale(1.05); }
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200% auto;
+    animation: gradient-shift 3s linear infinite;
+}
+
+.animated-gradient {
+    animation: gradient-shift 5s ease infinite;
+}
+
+@keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.glow-text {
+    text-shadow: 0 0 20px rgba(102, 126, 234, 0.5),
+                 0 0 40px rgba(118, 75, 162, 0.3);
+}
+
+/* Premium Card */
+.premium-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+}
+
+.premium-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background-size: 200% auto;
+    animation: gradient-shift 3s linear infinite;
+}
+
+.premium-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 
+        0 30px 80px rgba(102, 126, 234, 0.3),
+        0 0 100px rgba(118, 75, 162, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    border-color: rgba(102, 126, 234, 0.5);
+}
+
+.shadow-premium {
+    box-shadow: 
+        0 20px 60px rgba(102, 126, 234, 0.2),
+        0 0 60px rgba(118, 75, 162, 0.15),
+        0 1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+
+/* Corner Decorations */
+.corner-decoration {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border: 2px solid;
+    border-image: linear-gradient(135deg, #667eea, #764ba2) 1;
+    opacity: 0.3;
+    transition: all 0.3s ease;
+}
+
+.corner-decoration.top-left {
+    top: 20px;
+    left: 20px;
+    border-right: none;
+    border-bottom: none;
+    border-radius: 8px 0 0 0;
+}
+
+.corner-decoration.top-right {
+    top: 20px;
+    right: 20px;
+    border-left: none;
+    border-bottom: none;
+    border-radius: 0 8px 0 0;
+}
+
+.corner-decoration.bottom-left {
+    bottom: 20px;
+    left: 20px;
+    border-right: none;
+    border-top: none;
+    border-radius: 0 0 0 8px;
+}
+
+.corner-decoration.bottom-right {
+    bottom: 20px;
+    right: 20px;
+    border-left: none;
+    border-top: none;
+    border-radius: 0 0 8px 0;
+}
+
+.premium-card:hover .corner-decoration {
+    width: 80px;
+    height: 80px;
+    opacity: 0.6;
+}
+
+/* Guidelines Section */
+.guidelines-section {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    border: 1px solid rgba(102, 126, 234, 0.15);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.icon-badge {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+.icon-badge i {
+    color: white;
+    font-size: 1.3rem;
+}
+
+.gradient-text-secondary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.3rem;
+}
+
+.guidelines-list {
+    margin-top: 1.5rem;
+}
+
+.guideline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    margin-bottom: 0.8rem;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.guideline-item:hover {
+    transform: translateX(8px);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+}
+
+.check-icon {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.check-icon i {
+    color: white;
+    font-size: 0.85rem;
+}
+
+.guideline-content {
+    flex: 1;
+    color: #444;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.guideline-content strong {
+    color: #667eea;
+    font-weight: 600;
+}
+
+/* Form Styling */
+.premium-form {
+    position: relative;
+}
+
+.form-group-wrapper p {
+    margin-bottom: 1.8rem;
+}
+
+.form-control, input[type="text"], input[type="password"], input[type="email"], select, textarea {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 18px;
+    padding: 14px 20px;
+    font-size: 1.05rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    color: #333;
+    font-weight: 500;
+}
+
+.form-control:focus, input:focus, select:focus, textarea:focus {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-color: #667eea;
+    box-shadow: 
+        0 0 0 5px rgba(102, 126, 234, 0.12),
+        0 8px 25px rgba(102, 126, 234, 0.2);
+    transform: translateY(-3px);
+    outline: none;
+}
+
+.form-control::placeholder, input::placeholder, textarea::placeholder {
+    color: rgba(0, 0, 0, 0.35);
+}
+
+label {
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 0.6rem;
+    display: block;
+    font-size: 1rem;
+}
+
+/* Checkbox Styling */
+input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: #667eea;
+}
+
+/* Premium Button */
+.btn-gradient-premium {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    border-radius: 24px;
+    padding: 16px 32px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 
+        0 12px 35px rgba(102, 126, 234, 0.4),
+        0 0 50px rgba(118, 75, 162, 0.2);
+}
+
+.btn-gradient-premium::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-gradient-premium:hover::before {
+    left: 100%;
+}
+
+.btn-gradient-premium:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+        0 20px 50px rgba(102, 126, 234, 0.5),
+        0 0 80px rgba(118, 75, 162, 0.3);
+    color: white;
+}
+
+.btn-gradient-premium:active {
+    transform: translateY(-2px) scale(0.98);
+}
+
+.btn-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-shine {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%);
+    transform: rotate(45deg);
+    animation: btn-shine-anim 3s infinite;
+}
+
+@keyframes btn-shine-anim {
+    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+/* Alert Styling */
+.alert-modern {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 18px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+}
+
+.alert-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+}
+
+.alert-icon i {
+    color: white;
+    font-size: 1.2rem;
+}
+
+.alert-modern ul {
+    flex: 1;
+    margin: 0;
+    padding-left: 0;
+}
+
+.message {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+    color: #555;
+    font-weight: 500;
+}
+
+/* Spacing */
+.mt-6 { margin-top: 5rem !important; }
+.mb-6 { margin-bottom: 5rem !important; }
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .icon-circle, .icon-pulse-ring {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .icon-circle i {
+        font-size: 2.8rem;
+    }
+
+    .premium-card {
+        padding: 3rem !important;
+    }
+
+    .lead {
+        font-size: 1.2rem !important;
+    }
+
+    .display-3 {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .col-lg-7 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        padding: 0 1rem;
+    }
+
+    .premium-card {
+        padding: 2rem !important;
+        border-radius: 24px;
+    }
+
+    .form-control, input {
+        font-size: 1rem;
+        padding: 12px 16px;
+    }
+
+    .guidelines-section {
+        padding: 1.5rem;
+    }
+
+    .guideline-item {
+        padding: 0.8rem;
+    }
+
+    .mt-6 { margin-top: 3rem !important; }
+    .mb-6 { margin-bottom: 3rem !important; }
+
+    .display-3 {
+        font-size: 2rem;
+    }
+
+    .corner-decoration {
+        width: 40px;
+        height: 40px;
+    }
+
+    .premium-card:hover .corner-decoration {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+@media (max-width: 576px) {
+    .icon-circle, .icon-pulse-ring {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .icon-circle i {
+        font-size: 2.2rem;
+    }
+
+    .btn-gradient-premium {
+        font-size: 1rem;
+        padding: 14px 24px;
+    }
+
+    .floating-circle {
+        display: none;
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(102, 126, 234, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+</style>
+{% endblock %}
